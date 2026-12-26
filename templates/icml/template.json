@@ -2,5 +2,11 @@
  "name": "ICML 2027",
  "note": "8 pages; Impact Statement, references and appendix do not count",
  "limit": 8,
- "after": "^(acknowledge?ments?|software and data|impact statement)$"
+ "after": "^(acknowledge?ments?|software and data|impact statement)$",
+ "need": [
+  [
+   "\\\\section\\*?\\{\\s*(broader )?impact statement",
+   "Impact Statement"
+  ]
+ ]
 }

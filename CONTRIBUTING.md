@@ -14,6 +14,7 @@ python3 tests/run.py          # about half a minute, needs only Python and Chrom
 | `page/index.html`, `app.js` | layout and behaviour of the page: editing, suggestions, history, files, sync |
 | `page/build.js` | splits LaTeX into blocks and finds every sentence in the PDF |
 | `page/compile.js`, `texworker.js` | run LaTeX in the browser |
+| `page/check.js` | the checks before a submission |
 | `page/tex.js` | shows LaTeX as text and turns edits back into LaTeX |
 | `page/i18n.js` | every text of the page in English, Chinese and Japanese |
 | `tools/pack.py` | makes a page folder from a template or a paper |
@@ -24,7 +25,7 @@ python3 tests/run.py          # about half a minute, needs only Python and Chrom
 `page/lib.js` has small helpers. `swiftlatexpdftex.js` and `pdf.worker.min.js` are other projects' files: do not change them.
 
 ## Common changes
-- **A conference:** add `templates/<name>/` with the official style files unchanged, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text). Then `python3 tests/run.py <name>` and add it to the table in `README.md`. Say in the pull request where the files come from.
+- **A conference:** add `templates/<name>/` with the official style files unchanged, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text; optional: `total` = pages in all, `need` = [[pattern, name]] of parts that must be there, `forbid` = packages that are not allowed). Then `python3 tests/run.py <name>` and add it to the table in `README.md`. Say in the pull request where the files come from.
 - **A LaTeX package:** the files are in `engine/tex.json` ({file name: base64}); `tools/make_engine.py` shows how it is made. It is 25 MB and every version stays in the history, so collect several packages into one change.
 - **A text in the page:** all three languages in `page/i18n.js`.
 - **Your own paper as a test:** `python3 tests/run.py --from ~/papers/my-paper`. Results stay in `tests/out/`, which git ignores.
