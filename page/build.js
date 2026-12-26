@@ -76,6 +76,8 @@ const PAPER = (() => {
     }
     return out;
   };
+  /* the labels of every block: {block id: [labels]}; a label outside a figure, table or formula belongs to the heading above it */
+  const where = (B) => { const o = {}; let h = null; for (const x of B) { if (x.kind === 'head') h = x; const l = [...(x.pre + x.tex + x.post).replace(/(^|[^\\])%[^\n]*/g, '$1').matchAll(/\\label\{([^}]*)\}/g)].map((m) => m[1]); if (!l.length) continue; let y = x.kind === 'caption' || x.kind === 'raw' ? x : h; if (x.kind === 'raw' && x.env !== 'equation') { const c = B[B.indexOf(x) + 1]; if (c?.kind === 'caption' && c.label === x.label) y = c; } if (y) (o[y.id] ??= []).push(...l); } return o; };
   const norm = (w) => w.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   const plain = (s, lab, cite) => s.replace(/\\[a-zA-Z]*cite([a-z]*)\*?(?:\[[^\]]*\])*\{([^}]*)\}/g, (_, k, l) => l.split(',').map((x) => (cite[x.trim()] || ['', '']).slice(0, 2).join(' ')).join(' ')).replace(/(^|[^\\])%[^\n]*/g, '$1').replace(/\\(?:eq|c|C|auto|page|name)?ref\{([^}]*)\}/g, (_, l) => lab[l] ?? '').replace(/\\[a-zA-Z]+\*?|[{}$]/g, ' ').replaceAll('\\', '').split(/[\s~]+|--+/).map(norm).filter(Boolean);
   /* the words of every page in the order LaTeX set them: [x0, y0, x1, y1, text, baseline] in points from the top left corner */
@@ -179,7 +181,7 @@ const PAPER = (() => {
     const flat = log.replace(/([^\n]{79})\n/g, '$1'), warnings = [...new Set([...flat.matchAll(/(?:Reference|Citation) `[^']+'[^\n]*undefined/g)].map((m) => m[0]))], lim = B.findIndex((x) => (x.kind === 'head' && AFTER.test(x.tex)) || x.mark === 'appendix' || (x.kind === 'fixed' && /\\bibliography\{|\\begin\{thebibliography/.test(x.pre))), stop = lim < 0 ? 1e9 : lim, place = new Map(B.map((x, i) => [x.id, i]));
     const main_end = Math.max(1, ...ar.filter((a) => { const i = place.get(a[5]); return i < stop && !['raw', 'caption'].includes(B[i].kind); }).map((a) => a[0]));
     let p = 0; const index = []; for (const x of B) { p += x.pre.length; if (x.kind !== 'fixed') index.push([x.id, x.kind, p, x.tex.length]); p += x.tex.length + x.post.length; }
-    return { D: { size: [P[0]?.W || 612, P[0]?.H || 792], sha: await sha(tex), built: new Date().toISOString(), pages: pdf.numPages, main_end, warnings, next, macros: macros(extra + '\n' + tex.slice(0, tex.indexOf('\\begin{document}')), shown.map((b) => b.tex).join('\n')), labels: Object.fromEntries(Object.entries(lab).filter(([k]) => !k.includes('@'))), cites: cite, types, bib: bibList(bib), areas: ar, sents: se, blocks }, index };
+    return { D: { size: [P[0]?.W || 612, P[0]?.H || 792], sha: await sha(tex), built: new Date().toISOString(), pages: pdf.numPages, main_end, warnings, next, macros: macros(extra + '\n' + tex.slice(0, tex.indexOf('\\begin{document}')), shown.map((b) => b.tex).join('\n')), labels: Object.fromEntries(Object.entries(lab).filter(([k]) => !k.includes('@'))), where: where(B), cites: cite, types, bib: bibList(bib), areas: ar, sents: se, blocks }, index };
   };
-  return { after: (r) => (AFTER = new RegExp(r, 'i')), frame, parse, ids, data, words, areas, sents, aux, show, equal, sha };
+  return { after: (r) => (AFTER = new RegExp(r, 'i')), frame, parse, ids, data, words, areas, sents, aux, show, where, equal, sha };
 })();
