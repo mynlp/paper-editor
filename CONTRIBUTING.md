@@ -14,13 +14,14 @@ python3 tests/run.py          # about half a minute, needs only Python and Chrom
 | `page/index.html`, `app.js` | layout and behaviour of the page: editing, suggestions, history, files, sync |
 | `page/build.js` | splits LaTeX into blocks and finds every sentence in the PDF |
 | `page/compile.js`, `texworker.js` | run LaTeX in the browser |
+| `page/find.js` | find and replace on the LaTeX behind the text |
 | `page/check.js` | the checks before a submission |
 | `page/tex.js` | shows LaTeX as text and turns edits back into LaTeX |
 | `page/i18n.js` | every text of the page in English, Chinese and Japanese |
 | `tools/pack.py` | makes a page folder from a template or a paper |
 | `skills/paper-editor/SKILL.md` | what Claude does when somebody asks for a page |
 | `templates/` | one folder for each conference |
-| `tests/` | `run.py` opens the page in Chrome with a stand-in for claude.ai (`mock.js`) |
+| `tests/` | `run.py` opens the page in Chrome with a stand-in for claude.ai (`mock.js`); `--only edit` runs one kind of test |
 
 `page/lib.js` has small helpers. `swiftlatexpdftex.js` and `pdf.worker.min.js` are other projects' files: do not change them.
 
