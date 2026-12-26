@@ -1,0 +1,36 @@
+# Contributing
+
+Everybody in the group can push. Please work on a branch and open a pull request, because `main` is what people install.
+
+```
+git clone git@github.com:mynlp/paper-editor.git
+cd paper-editor && git switch -c my-change
+python3 tests/run.py          # about half a minute, needs only Python and Chrome
+```
+
+## Where things are
+| Path | What it is |
+|---|---|
+| `page/index.html`, `app.js` | layout and behaviour of the page: editing, suggestions, history, files, sync |
+| `page/build.js` | splits LaTeX into blocks and finds every sentence in the PDF |
+| `page/compile.js`, `texworker.js` | run LaTeX in the browser |
+| `page/tex.js` | shows LaTeX as text and turns edits back into LaTeX |
+| `page/i18n.js` | every text of the page in English, Chinese and Japanese |
+| `tools/pack.py` | makes a page folder from a template or a paper |
+| `skills/paper-editor/SKILL.md` | what Claude does when somebody asks for a page |
+| `templates/` | one folder for each conference |
+| `tests/` | `run.py` opens the page in Chrome with a stand-in for claude.ai (`mock.js`) |
+
+`page/lib.js` has small helpers. `swiftlatexpdftex.js` and `pdf.worker.min.js` are other projects' files: do not change them.
+
+## Common changes
+- **A conference:** add `templates/<name>/` with the official style files unchanged, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text). Then `python3 tests/run.py <name>` and add it to the table in `README.md`. Say in the pull request where the files come from. Wanted: AAAI, COLM.
+- **A LaTeX package:** the files are in `engine/tex.json` ({file name: base64}); `tools/make_engine.py` shows how it is made. It is 21 MB and every version stays in the history, so collect several packages into one change.
+- **A text in the page:** all three languages in `page/i18n.js`.
+- **Your own paper as a test:** `python3 tests/run.py --from ~/papers/my-paper`. Results stay in `tests/out/`, which git ignores.
+
+## Rules
+- Never commit an unpublished paper, a PDF of one, or anybody's data. Not in tests, issues or screenshots either.
+- The page must not send paper text anywhere outside the artifact.
+- `tests/run.py` passes before a merge. It uses a stand-in, so for changes in `app.js` also try a real page on claude.ai.
+- Raise `version` in `.claude-plugin/plugin.json` with every change people should get. They update with `claude plugin update paper-editor@paper-editor` and restart Claude Code. Pages that exist already keep their code until someone asks Claude to update them.

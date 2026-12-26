@@ -24,7 +24,10 @@ Everybody gets their own page in their own account. Nobody sees another person's
 The style files are the official ones, unchanged. Check the conference page for a newer version before you submit. To add a conference: a folder in `templates/` with the style files, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text).
 
 ## Folders
-`page/` the page, `engine/` LaTeX for the browser, `templates/`, `tools/pack.py` makes a page from a paper, `skills/` the instructions for Claude.
+`page/` the page, `engine/` LaTeX for the browser, `templates/`, `tools/pack.py` makes a page from a paper, `skills/` the instructions for Claude, `tests/` checks in Chrome.
+
+## Contributing
+Ideas, bugs and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licences
 pdfTeX in the browser is [SwiftLaTeX](https://github.com/SwiftLaTeX/SwiftLaTeX), unmodified, AGPL-3.0 (`LICENSE`); the page code that runs it is under the same licence. `engine/tex.json` and `tikz.json` hold files of TeX Live under their own free licences. The conference style files belong to their authors.
