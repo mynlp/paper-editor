@@ -29,19 +29,23 @@ const FIND = (() => {
   };
   /* what is typed in the find box means the same as in the text */
   const query = (q) => q.replace(/---/g, '—').replace(/--/g, '–').replace(/\s+/g, ' ').split('').map(same).join('');
-  /* [{s, e: characters of flat(), a: place in the LaTeX, runs: pieces of LaTeX it covers, k}] */
+  /* [{s, e: characters of flat(), a: place in the LaTeX, at: [start, end] of every character there, k}] */
+  const pieces = (at) => { const o = []; for (const [a, z] of at) { const r = o.at(-1); if (r && r[1] === a) r[1] = z; else o.push([a, z]); } return o; }, PLAIN = /[\p{L}\p{N} ,.;:()-]/u;
   const find = (U, q, { cs, word } = {}) => {
     q = query(q); const out = [], T = cs ? U.s : U.l; if (!cs) q = q.split('').map(low).join(''); if (!q) return out;
     for (let i = T.indexOf(q); i >= 0; i = T.indexOf(q, i)) {
       const e = i + q.length; if (word && ((WORD.test(q[0]) && i && WORD.test(T[i - 1])) || (WORD.test(q.at(-1)) && e < T.length && WORD.test(T[e])))) { i++; continue; }
-      const runs = []; for (let j = i; j < e; j++) { const r = runs.at(-1); if (r && r[1] === U.a[j]) r[1] = U.z[j]; else runs.push([U.a[j], U.z[j]]); } out.push({ s: i, e, a: U.a[i], runs, k: U.k[i], was: U.c.slice(i, e).join('') }); i = e;
+      const at = []; for (let j = i; j < e; j++) at.push([U.a[j], U.z[j]]); out.push({ s: i, e, a: U.a[i], at, k: U.k[i], was: U.c.slice(i, e).join('') }); i = e;
     }
     return out;
   };
   /* “Concept map” found with “concept map” keeps its capital */
   const shape = (was, q, to, cs) => (!cs && /^\p{Lu}/u.test(was) && /^\p{Ll}/u.test(q) && was !== was.toUpperCase() ? to.replace(/^\p{Ll}/u, (c) => c.toUpperCase()) : to);
   const replace = (tex, l, q, to, { cs } = {}) => {
-    let across = false; for (const m of [...l].sort((x, y) => y.a - x.a)) { across ||= m.runs.length > 1; [...m.runs].reverse().forEach(([a, z], i, R) => { tex = tex.slice(0, a) + (i === R.length - 1 ? glue(tex.slice(0, a), TEX.esc(shape(m.was, q, to, cs))) : '') + tex.slice(z); }); }
+    let across = false; for (const m of [...l].sort((x, y) => y.a - x.a)) {
+      let t = shape(m.was, q, to, cs), at = m.at, w = m.was; if (pieces(at).length > 1) { across = true;        // part of it is bold or in a heading: what stays the same stays where it is
+        let n = 0; while (n < w.length && n < t.length && w.at(-1 - n) === t.at(-1 - n) && PLAIN.test(w.at(-1 - n))) n++; let p = 0; while (p < w.length - n && p < t.length - n && w[p] === t[p] && PLAIN.test(w[p])) p++; t = t.slice(p, t.length - n); at = p + n < w.length ? at.slice(p, w.length - n) : [p ? [at[p - 1][1], at[p - 1][1]] : [at[0][0], at[0][0]]]; }
+      pieces(at).reverse().forEach(([a, z], i, R) => { tex = tex.slice(0, a) + (i === R.length - 1 ? glue(tex.slice(0, a), TEX.esc(t)) : '') + tex.slice(z); }); }
     return across ? tex.replace(/\\(textit|emph|textbf|texttt|underline)\{\}/g, '') : tex;
   };
   /* a word right behind a command without braces would become part of its name */
