@@ -1,6 +1,6 @@
 ---
 name: paper-editor
-description: Make or update an Overleaf-like editing page (a claude.ai artifact) for a LaTeX paper - from a paper folder or Overleaf export, or new from a conference template (ACL/ARR, NeurIPS, ICML, ICLR, CVPR). Use when someone wants to edit, comment on or share a paper as a page, start a paper from a conference template, or bring the page's text back to local files.
+description: Make or update an Overleaf-like editing page (a claude.ai artifact) for a LaTeX paper - from a paper folder or Overleaf export, or new from a conference template (ACL/ARR, NeurIPS, ICML, ICLR, CVPR, AAAI, COLM). Use when someone wants to edit, comment on or share a paper as a page, start a paper from a conference template, or bring the page's text back to local files.
 ---
 
 # Paper editor
@@ -13,6 +13,7 @@ The folder of this plugin is two levels above this file. `P` below = that folder
 - The text and PDF of a paper stay in the person's own artifact. Never send them to any other service.
 - Never change sharing; the person shares the page with claude.ai's Share button. Say so at the end.
 - Do not edit the conference style files.
+- AAAI returns papers that load hyperref, geometry, float, titlesec, multicol, wrapfig, setspace, ulem or other font packages, or that use \newpage or \nocopyright. Do not add them to an AAAI paper; name them when an imported paper has them.
 
 ## Make a page
 Needs the claude.ai artifact tools `publish_files`, `declare_capabilities`, `upload_asset` (artifact connector). If they are missing, say so and stop.
@@ -26,7 +27,7 @@ Needs the claude.ai artifact tools `publish_files`, `declare_capabilities`, `upl
    ```json
    {"assets":{},"comments":{"composer_only":true,"customAnchors":true},"downloads":{},"room":{},"user":{"scopes":["profile"]},"db":{"rules":[{"path":"","read":"admin","write":"admin"},{"path":"suggest","read":"view","write":"admin"},{"path":"suggest/{self}","read":"view","write":"interact"},{"path":"decided","read":"view","write":"admin"},{"path":"head","read":"view","write":"admin"}]}}
    ```
-4. `upload_asset` with every file of the `UPLOAD` line (about 25 MB in all).
+4. `upload_asset` with every file of the `UPLOAD` line (about 29 MB in all).
 5. `python3 P/tools/pack.py engine OUT wasm=/_blob/ID fmt=... tex=... paper=... [tikz=...]` with the returned urls, then `publish_files` with `OUT/site/engine.json` as `engine.json` (base_version = the live version).
 6. Give the link. The first person with edit rights who opens it starts the first build (some seconds, longer the first time because of the download). If the page then shows a LaTeX error, fix `OUT/source` with the person's agreement, make a fresh OUT with `import`, upload the new `paper.json`, and repeat step 5.
 

@@ -127,13 +127,15 @@ def prepare(src, main, extra):
     if re.search(r'\\usepackage(\[[^\]]*\])?\{[^}]*biblatex', code): sys.exit('This paper uses biblatex, which needs biber; the browser can run BibTeX only. Change it to natbib + \\bibliography first.')
     j = i + len('\\begin{document}'); k = t.rfind('\\end{document}'); k = len(t) if k < 0 else k
     body = tidy(inline(t[j:k], (src / main).parent)); tex = t[:j] + '\n' + body.strip('\n') + '\n\n\\end{document}\n'; bibs = []
-    for m in re.finditer(r'(?m)^[^%\n]*\\bibliography\{([^}]*)\}', tex): bibs += [x.strip() for x in m[1].split(',')]
+    def one(m):  # examples in verbatim stay as they are
+        if m[1]: return m[0]
+        bibs.extend(x.strip() for x in m[3].split(',')); return m[2] + '\\bibliography{references}'
+    tex = re.sub(r'(?ms)(\\begin\{(verbatim\*?|lstlisting|minted)\}.*?\\end\{\2\})|^([^%\n]*)\\bibliography\{([^}]*)\}', lambda m: one([m[0], m[1], m[3], m[4]]), tex)
     bib = ''
     for b in dict.fromkeys(bibs):
         f = src / (b if b.endswith('.bib') else b + '.bib')
         if f.is_file(): bib += read(f).strip('\n') + '\n\n'
         else: print('! bibliography file not found:', f.name)
-    tex = re.sub(r'(?m)^([^%\n]*)\\bibliography\{[^}]*\}', lambda m: m[1] + '\\bibliography{references}', tex)
     files = {}
     for f in sorted(src.rglob('*')):
         n = f.relative_to(src).as_posix()
