@@ -1,0 +1,6 @@
+{
+ "name": "NeurIPS 2026",
+ "note": "9 pages; acknowledgments, references, checklist and appendix do not count; the checklist is required",
+ "limit": 9,
+ "after": "^(acknowledge?ments?.*|neurips paper checklist)$"
+}

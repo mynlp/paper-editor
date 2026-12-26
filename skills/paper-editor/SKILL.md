@@ -1,0 +1,46 @@
+---
+name: paper-editor
+description: Make or update an Overleaf-like editing page (a claude.ai artifact) for a LaTeX paper - from a paper folder or Overleaf export, or new from a conference template (ACL/ARR, NeurIPS, ICML, ICLR, CVPR). Use when someone wants to edit, comment on or share a paper as a page, start a paper from a conference template, or bring the page's text back to local files.
+---
+
+# Paper editor
+
+One paper = one artifact, private to the person who makes it. Its page shows the text on the left and the PDF on the right, and **builds the PDF itself in the browser**: no Claude, no LaTeX installation and no outside service is needed after the setup.
+
+The folder of this plugin is two levels above this file. `P` below = that folder.
+
+## Rules
+- The text and PDF of a paper stay in the person's own artifact. Never send them to any other service.
+- Never change sharing; the person shares the page with claude.ai's Share button. Say so at the end.
+- Do not edit the conference style files.
+
+## Make a page
+Needs the claude.ai artifact tools `publish_files`, `declare_capabilities`, `upload_asset` (artifact connector). If they are missing, say so and stop.
+
+1. Prepare the files (Python 3.8+, nothing to install). OUT = a new folder inside the folder this session works in (or its scratchpad): the upload tools read files only there. Keep it out of git (add it to `.git/info/exclude`).
+   - from a template: `python3 P/tools/pack.py templates`, then `python3 P/tools/pack.py new OUT --template neurips --title "..."`
+   - from an existing paper: `python3 P/tools/pack.py import OUT --from PAPER_DIR [--main main.tex] [--venue neurips]` (`--venue` = page limit shown on the page)
+   Tell the person every line that starts with `!`. The script stops for biblatex: natbib + BibTeX only.
+2. `publish_files` with every file of `OUT/site` (as = path below `site`), title = the `TITLE` line, icon "paper". Note slug and version.
+3. `declare_capabilities` with exactly:
+   ```json
+   {"assets":{},"comments":{"composer_only":true,"customAnchors":true},"downloads":{},"room":{},"user":{"scopes":["profile"]},"db":{"rules":[{"path":"","read":"admin","write":"admin"},{"path":"suggest","read":"view","write":"admin"},{"path":"suggest/{self}","read":"view","write":"interact"},{"path":"decided","read":"view","write":"admin"},{"path":"head","read":"view","write":"admin"}]}}
+   ```
+4. `upload_asset` with every file of the `UPLOAD` line (about 25 MB in all).
+5. `python3 P/tools/pack.py engine OUT wasm=/_blob/ID fmt=... tex=... paper=... [tikz=...]` with the returned urls, then `publish_files` with `OUT/site/engine.json` as `engine.json` (base_version = the live version).
+6. Give the link. The first person with edit rights who opens it starts the first build (some seconds, longer the first time because of the download). If the page then shows a LaTeX error, fix `OUT/source` with the person's agreement, make a fresh OUT with `import`, upload the new `paper.json`, and repeat step 5.
+
+## What the page does by itself
+Edit paragraphs or the whole LaTeX; cite and add references; upload figures (Files); suggest and accept changes; comments that lead to the sentence and the PDF; who is online; history; download PDF and source; "Sync to PDF". People without edit rights read, comment and suggest.
+
+## Work on the text with Claude later
+**The page is the newest copy, not OUT/source.** Read `head/now` with `db_get`; if it exists, `versions/<vid>` holds `tex` (main.tex) and `bibfile/<bib>` the references (when `bib` is set; else `source/references.bib`). To propose a change, write the paragraph as an edit: `db_write` set `edits/<block id>` = `{"base": <text now>, "tex": <new text>, "kind": "para", "at": <ISO time>}`; the person sees it marked and presses Sync. Block ids and positions are in `versions/<vid>.blocks` = [id, kind, start, length].
+
+## Update the page code
+After an update of this plugin: `publish_files` with the files of `P/page` except `index.html` (its title belongs to the paper; keep the live title when replacing it). Never overwrite `content.json` or `engine.json`.
+
+## Limits
+- pdfLaTeX with BibTeX; no biber, XeLaTeX or shell commands. Packages outside `P/engine/tex.json` give an error that names the package; a missing `.sty` can be uploaded in the page (Files).
+- Only the owner and editors of the same organization can store a PDF; editors invited from outside cannot sync.
+- One build stores the PDF and its data (a few MB) of 1 GB per artifact.
+- The official format checkers are not included.

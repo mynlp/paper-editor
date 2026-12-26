@@ -1,0 +1,30 @@
+# Paper editor
+
+An Overleaf-like page for a LaTeX paper, as a private artifact on claude.ai. Text on the left, PDF on the right; click a sentence on one side to find it on the other. The PDF is built in your own browser, so nothing of the paper leaves your artifact and you need no LaTeX.
+
+## Install (Claude Code)
+```
+/plugin install paper-editor --marketplace mynlp/paper-editor
+```
+Then say, for example:
+- "Make an editing page for the paper in ~/papers/my-paper"
+- "Start a new ICLR paper called ... as an editing page"
+
+Everybody gets their own page in their own account. Nobody sees another person's paper unless it is shared with claude.ai's Share button.
+
+## Templates
+| Name | Style | Pages |
+|---|---|---|
+| `acl` | ACL / ARR | 8 |
+| `neurips` | NeurIPS 2026 | 9 |
+| `icml` | ICML 2027 | 8 |
+| `iclr` | ICLR 2027 | 9 |
+| `cvpr` | CVPR 2027 | 8 |
+
+The style files are the official ones, unchanged. Check the conference page for a newer version before you submit. To add a conference: a folder in `templates/` with the style files, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text).
+
+## Folders
+`page/` the page, `engine/` LaTeX for the browser, `templates/`, `tools/pack.py` makes a page from a paper, `skills/` the instructions for Claude.
+
+## Licences
+pdfTeX in the browser is [SwiftLaTeX](https://github.com/SwiftLaTeX/SwiftLaTeX), unmodified, AGPL-3.0 (`LICENSE`); the page code that runs it is under the same licence. `engine/tex.json` and `tikz.json` hold files of TeX Live under their own free licences. The conference style files belong to their authors.

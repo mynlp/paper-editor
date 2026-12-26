@@ -1,0 +1,6 @@
+{
+ "name": "ICLR 2027",
+ "note": "9 pages; ethics and reproducibility statements, references and appendix do not count",
+ "limit": 9,
+ "after": "^(ethic.*|reproducib.*|acknowledge?ments?|.*(llm|large language model).*usage.*|use of (llm|large language).*)$"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "paper-editor",
+  "owner": { "name": "Paper editor" },
+  "plugins": [{ "name": "paper-editor", "source": "./", "description": "An Overleaf-like editing page for a LaTeX paper, as a claude.ai artifact" }]
+}

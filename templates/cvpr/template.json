@@ -1,0 +1,6 @@
+{
+ "name": "CVPR 2027 (also ICCV, WACV with their names)",
+ "note": "8 pages without references",
+ "limit": 8,
+ "after": "^(acknowledge?ments?)$"
+}
