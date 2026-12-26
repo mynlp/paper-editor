@@ -32,16 +32,16 @@ Needs the claude.ai artifact tools `publish_files`, `declare_capabilities`, `upl
 6. Give the link. The first person with edit rights who opens it starts the first build (some seconds, longer the first time because of the download). If the page then shows a LaTeX error, fix `OUT/source` with the person's agreement, make a fresh OUT with `import`, upload the new `paper.json`, and repeat step 5.
 
 ## What the page does by itself
-Edit paragraphs or the whole LaTeX; cite and add references; upload figures (Files); suggest and accept changes; comments that lead to the sentence and the PDF; who is online; history; download PDF and source; "Sync to PDF". People without edit rights read, comment and suggest.
+Edit paragraphs or the whole LaTeX; cite and add references; upload figures (Files); suggest and accept changes; comments that lead to the sentence and the PDF; who is online; history; download PDF and source; a preview of the PDF that follows the typing and is seen only by the person who types (switch "Auto preview" above the PDF); "Sync to PDF" for everyone; "Checks" before a submission (page limit, text over the edge, missing references, TODOs, author names, forbidden packages). People without edit rights read, comment and suggest.
 
 ## Work on the text with Claude later
 **The page is the newest copy, not OUT/source.** Read `head/now` with `db_get`; if it exists, `versions/<vid>` holds `tex` (main.tex) and `bibfile/<bib>` the references (when `bib` is set; else `source/references.bib`). To propose a change, write the paragraph as an edit: `db_write` set `edits/<block id>` = `{"base": <text now>, "tex": <new text>, "kind": "para", "at": <ISO time>}`; the person sees it marked and presses Sync. Block ids and positions are in `versions/<vid>.blocks` = [id, kind, start, length].
 
 ## Update the page code
-After an update of this plugin: `publish_files` with the files of `P/page` except `index.html` (its title belongs to the paper; keep the live title when replacing it). Never overwrite `content.json` or `engine.json`.
+After an update of this plugin: `publish_files` with the files of `P/page` except `index.html` (its title belongs to the paper; keep the live title when replacing it). Never overwrite `engine.json`. `content.json` keeps its values; pages made before 0.3.0 get the conference rules of "Checks" by adding `total`, `need` and `forbid` from the template's `template.json`.
 
 ## Limits
 - pdfLaTeX with BibTeX; no biber, XeLaTeX or shell commands. Packages outside `P/engine/tex.json` give an error that names the package; a missing `.sty` can be uploaded in the page (Files).
 - Only the owner and editors of the same organization can store a PDF; editors invited from outside cannot sync.
 - One build stores the PDF and its data (a few MB) of 1 GB per artifact.
-- The official format checkers are not included.
+- "Checks" is the page's own; it does not replace the official format checker of a conference or its instructions, and it does not look references up in public records.

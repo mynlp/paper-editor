@@ -1,6 +1,6 @@
 # Paper editor
 
-An Overleaf-like page for a LaTeX paper, as a private artifact on claude.ai. Text on the left, PDF on the right; click a sentence on one side to find it on the other. The PDF is built in your own browser, so nothing of the paper leaves your artifact and you need no LaTeX.
+An Overleaf-like page for a LaTeX paper, as a private artifact on claude.ai. Text on the left, PDF on the right; click a sentence on one side to find it on the other. The PDF follows what you type as a preview that only you see; "Sync to PDF" makes it the PDF for everyone. "Checks" looks for problems before a submission: page limit, text over the edge, missing references and citations, TODOs, author names in an anonymous paper, forbidden packages. The PDF is built in your own browser, so nothing of the paper leaves your artifact and you need no LaTeX.
 
 ## Install (Claude Code)
 ```
@@ -23,7 +23,7 @@ Everybody gets their own page in their own account. Nobody sees another person's
 | `aaai` | AAAI-27 | 7, then 2 of references only |
 | `colm` | COLM 2026 | 9 |
 
-The style files are the official ones, unchanged. Check the conference page for a newer version before you submit. To add a conference: a folder in `templates/` with the style files, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text).
+The style files are the official ones, unchanged. Check the conference page for a newer version before you submit. To add a conference: a folder in `templates/` with the style files, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text; optional: `total` = pages in all, `need` = [[pattern, name]] of parts that must be there, `forbid` = packages that are not allowed).
 
 ## Folders
 `page/` the page, `engine/` LaTeX for the browser, `templates/`, `tools/pack.py` makes a page from a paper, `skills/` the instructions for Claude, `tests/` checks in Chrome.

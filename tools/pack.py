@@ -159,7 +159,7 @@ def write(out, tex, bib, files, title, short, conf):
     if re.search(r'tikz|pgfplots|todonotes|tcolorbox|forest', re.sub(r'(?m)(?<!\\)%.*', '', tex) + ''.join(b.decode('utf-8', 'replace') for n, b in files.items() if n.endswith(('.tex', '.sty')))) and (ROOT / 'engine' / 'tikz.json').exists(): names.append('tikz')
     for n in names: shutil.copy2(ROOT / 'engine' / (n + '.json'), out / 'upload' / (n + '.json'))
     print('TITLE', title); print('SITE', out / 'site'); print('UPLOAD', ' '.join('%s=%s' % (n, out / 'upload' / (n + '.json')) for n in names + ['paper'])); print('%.1f MB of the paper, %d files' % (len(pack) / 1e6, len(files)))
-def conf(d): return {k: v for k, v in json.loads((d / 'template.json').read_text('utf-8')).items() if k in ('after', 'limit')}
+def conf(d): return {k: v for k, v in json.loads((d / 'template.json').read_text('utf-8')).items() if k in ('after', 'limit', 'total', 'need', 'forbid')}
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = a.add_subparsers(dest='cmd', required=True); s.add_parser('templates')
     n = s.add_parser('new'); n.add_argument('out', type=Path); n.add_argument('--template', required=True); n.add_argument('--title')

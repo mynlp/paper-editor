@@ -2,5 +2,11 @@
  "name": "ACL / ARR (also EMNLP, NAACL, EACL)",
  "note": "long paper 8 pages; Limitations, references and appendix do not count",
  "limit": 8,
- "after": "^(limitations?|ethic.*|acknowledge?ments?)$"
+ "after": "^(limitations?|ethic.*|acknowledge?ments?)$",
+ "need": [
+  [
+   "\\\\section\\*?\\{\\s*limitations?",
+   "Limitations"
+  ]
+ ]
 }

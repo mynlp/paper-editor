@@ -49,9 +49,9 @@ def run(name, test, args, secs=80):
 a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('templates', nargs='*'); a.add_argument('--from', dest='src'); a.add_argument('--main'); a.add_argument('-j', type=int, default=3, help='runs at the same time'); a = a.parse_args(); chrome()
 if a.src: jobs = [('paper', 'build', ['import', '--from', a.src] + (['--main', a.main] if a.main else []))]
 else:
-    names = a.templates or sorted(p.parent.name for p in (P / 'templates').glob('*/template.json')); jobs = [(n, 'build', ['new', '--template', n, '--title', 'A Test of ' + n]) for n in names] + [(names[0], 'files', ['new', '--template', names[0], '--title', 'Files'])]
+    names = a.templates or sorted(p.parent.name for p in (P / 'templates').glob('*/template.json')); jobs = [(n, 'build', ['new', '--template', n, '--title', 'A Test of ' + n]) for n in names] + [(names[0], 'files', ['new', '--template', names[0], '--title', 'Files'])] + [(n, 'check', ['new', '--template', n, '--title', 'Check']) for n in dict.fromkeys((names[0], names[-1]))]
 bad = 0
 with ThreadPoolExecutor(a.j) as ex:
     for name, test, res in ex.map(lambda j: run(*j), jobs):
-        f = [l for l in res if l.startswith(('FAIL', 'ERR', 'REJ'))]; bad += bool(f); print(f"{'FAILED' if f else 'ok    '} {name} {test}: {sum(l.startswith('PASS') for l in res)} checks passed"); print('\n'.join('         ' + l[:300] for l in (res if f else [l for l in res if l.startswith(('msg', 'sentences', 'blocks', 'formula'))])), flush=True)
+        f = [l for l in res if l.startswith(('FAIL', 'ERR', 'REJ'))]; bad += bool(f); print(f"{'FAILED' if f else 'ok    '} {name} {test}: {sum(l.startswith('PASS') for l in res)} checks passed"); print('\n'.join('         ' + l[:900] for l in (res if f else [l for l in res if l.startswith(('msg', 'sentences', 'blocks', 'formula'))])), flush=True)
 sys.exit(bool(bad))
