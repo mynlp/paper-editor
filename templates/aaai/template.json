@@ -1,0 +1,6 @@
+{
+ "name": "AAAI-27",
+ "note": "7 pages, then up to 2 pages of references only; an ethical statement counts; no acknowledgments in a submission; the reproducibility checklist is uploaded separately",
+ "limit": 7,
+ "after": "^(acknowledge?ments?)$"
+}

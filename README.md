@@ -20,6 +20,8 @@ Everybody gets their own page in their own account. Nobody sees another person's
 | `icml` | ICML 2027 | 8 |
 | `iclr` | ICLR 2027 | 9 |
 | `cvpr` | CVPR 2027 | 8 |
+| `aaai` | AAAI-27 | 7, then 2 of references only |
+| `colm` | COLM 2026 | 9 |
 
 The style files are the official ones, unchanged. Check the conference page for a newer version before you submit. To add a conference: a folder in `templates/` with the style files, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text).
 
@@ -30,4 +32,4 @@ The style files are the official ones, unchanged. Check the conference page for 
 Ideas, bugs and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licences
-pdfTeX in the browser is [SwiftLaTeX](https://github.com/SwiftLaTeX/SwiftLaTeX), unmodified, AGPL-3.0 (`LICENSE`); the page code that runs it is under the same licence. `engine/tex.json` and `tikz.json` hold files of TeX Live under their own free licences. The conference style files belong to their authors.
+pdfTeX in the browser is [SwiftLaTeX](https://github.com/SwiftLaTeX/SwiftLaTeX), unmodified, AGPL-3.0 (`LICENSE`); the page code that runs it is under the same licence. `engine/tex.json` and `tikz.json` hold files of TeX Live and CTAN (newtx, inconsolata, mweights) under their own free licences. The conference style files belong to their authors.

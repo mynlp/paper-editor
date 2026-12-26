@@ -1,0 +1,6 @@
+{
+ "name": "COLM 2026",
+ "note": "9 pages; ethics statement, references and appendix do not count",
+ "limit": 9,
+ "after": "^(ethic.*|reproducib.*|acknowledge?ments?)$"
+}

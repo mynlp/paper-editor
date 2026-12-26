@@ -69,7 +69,7 @@ const PAPER = (() => {
     const out = []; let heads = [0, 0, 0], app = false; const NAME = { figure: 'Figure ', table: 'Table ', algorithm: 'Algorithm ' };
     for (const x of B) {
       if (x.mark === 'abstract') out.push({ kind: 'label', text: 'Abstract' }); if (x.mark === 'appendix') { app = true; heads = [0, 0, 0]; } if (x.kind === 'fixed') continue; const y = { id: x.id, kind: x.kind, tex: x.tex };
-      if (x.kind === 'head') { y.level = x.level; if (!x.star) { heads = heads.map((v, i) => (i < x.level - 1 ? v : i === x.level - 1 ? v + 1 : 0)); y.num = [app ? String.fromCharCode(64 + heads[0]) : heads[0], ...heads.slice(1, x.level)].join('.'); } }
+      if (x.kind === 'head') { y.level = x.level; if (!x.star && !lab['@bare']?.has(x.level)) { heads = heads.map((v, i) => (i < x.level - 1 ? v : i === x.level - 1 ? v + 1 : 0)); y.num = [app ? String.fromCharCode(64 + heads[0]) : heads[0], ...heads.slice(1, x.level)].join('.'); } }
       if (x.abstract || x.join) y.cls = x.abstract ? 'abstract' : 'join'; if (x.env) y.env = x.env; if (x.kind === 'caption') y.num = (NAME[x.env] || 'Figure ') + (lab[x.label] ?? '');
       if (x.kind === 'raw' && x.env !== 'equation') y.wide = x.wide; if (x.kind === 'raw' && x.env === 'equation') { const l = x.tex.match(/\\label\{([^}]+)\}/); y.num = l ? lab[l[1]] ?? '' : ''; } if (x.bare) y.bare = true;
       out.push(y);
@@ -92,6 +92,8 @@ const PAPER = (() => {
       return out;
     })).then(frame);
   };
+  /* heading levels that LaTeX prints without a number: their lines for the table of contents have no \numberline, or secnumdepth is lower (AAAI writes no such lines) */
+  const bare = (a, tex, extra) => { const n = {}, d = [...tex.slice(0, tex.indexOf('\\begin{document}')).matchAll(/^[^%\n]*\\setcounter\s*\{secnumdepth\}\s*\{(-?\d)\}/gm)].at(-1) || extra.match(/^\s*\\setcounter\s*\{secnumdepth\}\s*\{(-?\d)\}/m); for (const m of a.matchAll(/\\contentsline \{((?:sub)*)section\}\{(\\numberline)?/g)) { const l = m[1].length / 3 + 1; n[l] ||= !!m[2]; } return new Set([1, 2, 3].filter((l) => n[l] === false || (n[l] === undefined && d && l > +d[1]))); };
   const quant = (l, q) => { const s = [...l].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
   /* the text area (l, r), the line between two columns (m), and which pages have two; the line numbers of a review version go away */
   const frame = (P) => {
@@ -130,19 +132,24 @@ const PAPER = (() => {
       for (const [k, q] of Object.entries(G)) { const pg = +k.split('|')[0]; q.sort((a, b) => a[1] - b[1]); let cur = [...q[0]]; const c = k.split('|')[1], X = X3(pg, c), put = () => out.push([pg, Math.min(X[0], cur[0]), cur[1] - 1, Math.max(X[1], cur[2]), cur[3] + 1, o]); for (const a of q.slice(1)) { if (a[1] - cur[3] < 14) cur = bounds([cur, a]); else { put(); cur = [...a]; } } put(); }
     }
     const first = (i) => out.filter((r) => r[5] === i).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0], last = (i) => out.filter((r) => r[5] === i).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[4] - a[4])[0], more = [];
+    /* lines of no block that run over the middle of a page with two columns */
+    const cross = L.flatMap((l, i) => { const p = P[l.pg - 1], n = L[i + 1]; return p.two && O[i] < 0 && (col[i] === 2 || (n && n.pg === l.pg && O[i + 1] < 0 && Math.abs(n.y - l.y) < 1 && col[i] === 0 && col[i + 1] === 1 && box[i + 1][0] - box[i][2] < 9)) ? [[l.pg, box[i][1], box[i][3]]] : []; });
     vis.forEach((x, i) => {
       if (x.kind !== 'raw') return;
       if (x.env === 'equation' || x.bare) { const a = last(i - 1), z = first(i + 1); if (a && z && a[0] === z[0] && z[2] - a[4] > 6 && Math.abs(a[1] - z[1]) < 60) more.push([a[0], Math.min(a[1], z[1]), a[4] + 1, Math.max(a[3], z[3]), z[2] - 1, i]); return; }
       const c = first(i + 1); if (!c) return; const [pg, a, b, z, bot] = c, p = P[pg - 1], X = x.wide || !p.two ? X3(pg, 2) : a < p.m ? X3(pg, 0) : X3(pg, 1); let top = 0.07 * p.H; for (const r of out) if (r[0] === pg && r[1] < z && r[3] > a && r[4] <= b + 3) top = Math.max(top, r[4]);
+      if (!x.wide && p.two) for (const [q, y0, y1] of cross) if (q === pg && y0 < b) top = Math.max(top, y1); // the authors stand above both columns
       if (b - top <= 24) { let low = 0.93 * p.H; for (const r of out) if (r[0] === pg && r[1] < z && r[3] > a && r[2] >= bot - 3 && r[5] !== i + 1) low = Math.min(low, r[2]); if (low - bot > 24) { more.push([pg, X[0], bot + 3, X[1], low - 3, i]); return; } }        // the caption stands above
       if (b - top > 12) more.push([pg, X[0], top + 5, X[1], b - 2, i]);
     });
+    /* a heading on the first line of its paragraph (level 3 in AAAI) */
+    vis.forEach((x, i) => { const s = S[i].join(''), li = by.get(i + 1)?.[0]; x.runin = false; if (x.kind !== 'head' || by.has(i) || !s || li == null) return; let t = '', n = 0; while (n < L[li].w.length && t.length < s.length) t += norm(L[li].w[n++][4]); if (t !== s || n === L[li].w.length) return; const b = bounds(L[li].w.slice(0, n)); x.runin = true; more.push([L[li].pg, b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1, i]); });
     return [...out, ...more].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(([pg, a, b, c, d, i]) => { const { W, H } = P[pg - 1]; return [pg, +(a / W).toFixed(3), +(b / H).toFixed(3), +(c / W).toFixed(3), +(d / H).toFixed(3), vis[i].id]; });
   };
   /* [page, x0, y0, x1, y1, id, sentence]: the same as rects() in sentences.py */
   const sents = (vis, ar, P, lab, cite) => {
     const by = new Map(), out = []; ar.forEach((a) => (by.get(a[5]) || by.set(a[5], []).get(a[5])).push(a));
-    for (const x of vis) {
+    for (const x of [...vis.filter((v) => !v.runin), ...vis.filter((v) => v.runin)]) {
       if (x.kind === 'raw' || !by.has(x.id)) continue; const cut = [...TEX.split(x.tex), x.tex.length], S = [], L = []; for (let k = 0; k + 1 < cut.length; k++) plain(x.tex.slice(cut[k], cut[k + 1]), lab, cite).forEach((w) => S.push([w, k]));
       for (const a of by.get(x.id)) { const { W: W0, H: H0 } = P[a[0] - 1], mid = (w) => (w[1] + w[3]) / 2, rows = []; P[a[0] - 1].filter((w) => a[1] * W0 - 2 < (w[0] + w[2]) / 2 && (w[0] + w[2]) / 2 < a[3] * W0 + 2 && a[2] * H0 < mid(w) && mid(w) < a[4] * H0).sort((u, v) => mid(u) - mid(v)).forEach((w) => { const z = rows.at(-1); if (z && mid(w) - z[0] < 6) z[1].push(w); else rows.push([mid(w), [w]]); }); rows.forEach((r) => L.push([a[0], a, r[1].sort((u, v) => u[0] - v[0])])); }
       const T = [], pos = []; L.forEach(([, , r], li) => r.forEach((w, wi) => w[4].split(/[–—]+/).forEach((p) => { const t = norm(p); if (!t) return; const z = pos.at(-1); if (z && z[0] === li - 1 && !wi && L[li - 1][2].at(-1)[4].endsWith('-') && z[1] === L[li - 1][2].length - 1) T[T.length - 1] += t; else T.push(t); pos.push([li, wi, T.length - 1]); })));
@@ -166,7 +173,7 @@ const PAPER = (() => {
   let AFTER = /^(limitations?|ethic.*|reproducib.*|acknowledge?ments?|(broader )?impact statement|use of (generative ai|llms?|large language models?).*)$/i;
   /* everything together; old = the data the page shows now: pictures of unchanged figures and tables are kept, changed ones are drawn from the PDF (`crop`) */
   const data = async ({ tex, bib, auxText, log, pdf, old, extra = '' }) => {
-    const B = parse(tex), next = ids(B, old.blocks.filter((b) => b.id), old.next), { lab, cite, types } = aux(auxText), blocks = show(B, lab), vis = B.filter((x) => x.kind !== 'fixed'), shown = blocks.filter((b) => b.id), P = await words(pdf), ar = areas(vis, shown.map((b) => b.num), P, lab, cite), se = sents(vis, ar, P, lab, cite), prev = new Map(old.blocks.map((b) => [b.id, b]));
+    const B = parse(tex), next = ids(B, old.blocks.filter((b) => b.id), old.next), { lab, cite, types } = aux(auxText), blocks = show(B, { ...lab, '@bare': bare(auxText, tex, extra) }), vis = B.filter((x) => x.kind !== 'fixed'), shown = blocks.filter((b) => b.id), P = await words(pdf), ar = areas(vis, shown.map((b) => b.num), P, lab, cite), se = sents(vis, ar, P, lab, cite), prev = new Map(old.blocks.map((b) => [b.id, b]));
     const seen = (t) => [...t.matchAll(/\\(?:eq)?ref\{([^}]*)\}|\\cite[tp](?:\[[^\]]*\])*\{([^}]*)\}/g)].map((m) => (m[1] ? lab[m[1]] : m[2].split(',').map((k) => (cite[k.trim()] || []).join())) + '').join('|'), was = (t) => [...t.matchAll(/\\(?:eq)?ref\{([^}]*)\}|\\cite[tp](?:\[[^\]]*\])*\{([^}]*)\}/g)].map((m) => (m[1] ? old.labels[m[1]] : m[2].split(',').map((k) => (old.cites[k.trim()] || []).join())) + '').join('|');
     for (const b of shown) { const a = ar.find((r) => r[5] === b.id); b.pos = a ? [a[0], a[2], a[1]] : null; if (b.kind !== 'raw' || b.env === 'equation') continue; const o = prev.get(b.id); if (o?.img && o.tex === b.tex && seen(b.tex) === was(b.tex)) { b.img = o.img; if (o.wh) b.wh = o.wh; } else if (a) b.crop = a.slice(0, 5); }
     const flat = log.replace(/([^\n]{79})\n/g, '$1'), warnings = [...new Set([...flat.matchAll(/(?:Reference|Citation) `[^']+'[^\n]*undefined/g)].map((m) => m[0]))], lim = B.findIndex((x) => (x.kind === 'head' && AFTER.test(x.tex)) || x.mark === 'appendix' || (x.kind === 'fixed' && /\\bibliography\{|\\begin\{thebibliography/.test(x.pre))), stop = lim < 0 ? 1e9 : lim, place = new Map(B.map((x, i) => [x.id, i]));

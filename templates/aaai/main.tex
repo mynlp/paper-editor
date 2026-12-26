@@ -1,0 +1,97 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+
+% [submission] = anonymous; no option = camera-ready
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+% aaai2027.sty loads the fonts. AAAI forbids other font packages, hyperref, geometry, float, multicol, titlesec, wrapfig and more: see the author kit
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{2} % 0, 1 or 2: AAAI allows section numbers; with 0, \ref to a section prints nothing
+
+\title{Title of Your Paper}
+
+\author{First Author}
+\affiliations{Affiliation\\
+email@domain}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+State the problem, what you did, and the main result in four to six sentences. Click this text to change it.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Say what the problem is and why it matters. Cite earlier work with the button above a paragraph, for example the Transformer \citep{vaswani2017attention}. Every paragraph of this page is one line of LaTeX.
+
+Our contributions are as follows.
+\begin{itemize}
+\item The first contribution, with a pointer to Section~\ref{sec:method}.
+\item The second contribution, with a pointer to Table~\ref{tab:main}.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+Place your work among what is known.
+
+\section{Method}
+\label{sec:method}
+
+We minimize the loss in Equation~\ref{eq:loss}, where $\theta$ are the parameters and $D$ is the data.
+\begin{equation}
+\mathcal{L}(\theta) = -\frac{1}{|D|} \sum_{(x, y) \in D} \log p_{\theta}(y \mid x)
+\label{eq:loss}
+\end{equation}
+
+\section{Experiments}
+\label{sec:experiments}
+
+Table~\ref{tab:main} gives the main result, and Figure~\ref{fig:example} shows an example.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Method & Score A & Score B \\
+\midrule
+Baseline & 0.0 & 0.0 \\
+Ours & 0.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\caption{The main result. Replace the zeros with your numbers.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\fbox{\rule{0pt}{1.2in}\rule{0.8\linewidth}{0pt}}
+\caption{An example figure. Add your own with the Files button.}
+\label{fig:example}
+\end{figure}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Summarize what was found.
+
+\bibliography{references}
+
+\end{document}
