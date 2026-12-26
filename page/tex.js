@@ -67,5 +67,5 @@ const TEX = (() => {
     return o;
   };
   const serialise = (el) => walk(el).replace(/[ \t]*\n[ \t\n]*/g, '\n\n').replace(/^\s+|\s+$/g, '');
-  return { render, split, sentences, chip, serialise, end, set: (m) => (maps = m), ok: (tex) => { const d = document.createElement('div'); d.append(...sentences(tex, 'x')); return serialise(d) === tex; } };
+  return { render, split, sentences, chip, serialise, end, esc, set: (m) => (maps = m), ok: (tex) => { const d = document.createElement('div'); d.append(...sentences(tex, 'x')); return serialise(d) === tex; } };
 })();
