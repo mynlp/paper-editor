@@ -302,7 +302,7 @@
   /* ---- checks of the last sync: the official ACL format checker and the references against public records ---- */
   /* QK = the checks this browser made last (check.js), for one PDF; CK = checks.json, made outside the page: only some papers have it */
   let QK = null; const qkOn = () => !!QK && (QK.m.n ? pv === QK.m : !pv && QK.cid === D.cid), pubs = () => [...(stale() ? [] : CK?.pub || []), ...(qkOn() ? QK.l : [])];
-  let CK = null; const stale = () => !!CK?.sha && CK.sha !== D.sha, refBad = (k) => { const r = CK?.refs[k]; return r && r.s !== 'ok' ? r : null; };
+  let CK = null; const stale = () => !!CK?.sha && (!!pv || CK.sha !== D.sha), refBad = (k) => { const r = CK?.refs[k]; return r && r.s !== 'ok' ? r : null; };
   const refSay = (r) => (r.s === 'none' ? L('rnone') : r.s === 'error' ? L('rerr') : L('rdiff')) + r.d.map(([f, v]) => f === 'url' ? ' ' + L('rweb') : ` ${f}: ${v}`).join(';'), refLink = (r) => { if (!/^https:\/\//.test(r.url || '')) return ''; const a = mk('a', '', r.src || L('rec')); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; return a; };
   const ckBtn = () => { $('chk').hidden = !CK && (ro || !db || !D?.sha); const n = QK ? QK.l.filter((p) => p.level === 'fix').length : CK && !stale() ? (CK.pub || []).filter((p) => p.level === 'fix').length + Object.values(CK.refs).filter((r) => r.s === 'none' || r.s === 'diff').length : 0; $('chk').textContent = L('chk') + (n ? ` (${n})` : ''); };
   /* marks of the format check on the PDF: red = to fix, amber = suggestion, grey = belongs to the review version */
