@@ -1,6 +1,8 @@
 /* interface text in English, Chinese and Japanese (the paper itself is English). L(key, ...args); elements carry data-i (text), data-it (tooltip), data-ia (aria-label) and are refreshed by I18N.set(lang) */
 const I18N = (() => {
   const S = {
+    navT: ['Show or hide the list of sections', '显示或收起章节目录', '章・節の一覧を表示・非表示'], navch: ['has changes that are not in the PDF yet', '有未同步的修改', 'PDF に未反映の変更あり'],
+    zmA: ['Size of the PDF', 'PDF 大小', 'PDF の表示倍率'], zmT: ['You can also turn the mouse wheel over the PDF while holding Ctrl (⌘ on a Mac)', '也可以按住 Ctrl（Mac 用 ⌘）在 PDF 上滚动滚轮', 'PDF の上で Ctrl（Mac は ⌘）を押しながらホイールを回しても変えられます'], zin: ['Larger', '放大', '拡大'], zout: ['Smaller', '缩小', '縮小'], zauto: ['Automatic', '自动', '自動'], zfit: ['Fit width', '适合宽度', '幅に合わせる'], zpage: ['Whole page', '整页', 'ページ全体'], zfig: ['Enlarge', '放大看', '拡大表示'], zall: ['Whole figure', '看全图', '全体を表示'],
     loading: ['Loading', '载入中', '読み込み中'], section: ['Sections', '章节', '章・節'], jump: ['Jump to a section', '跳到章节', '章・節へ移動'], text: ['Text', '文字', '本文'], lang: ['Interface language', '界面语言', '表示言語'],
     next: ['Next change', '下一处修改', '次の変更'], nextT: ['Go to the next change that is not in the PDF yet', '跳到下一处未同步的修改', 'PDF に未反映の次の変更へ移動'], sync: ['Sync to PDF', '同步到 PDF', 'PDF に反映'],
     cancel: ['Cancel', '取消', 'キャンセル'], del: ['Delete', '删除', '削除'], ok: ['OK', '确定', 'OK'],
