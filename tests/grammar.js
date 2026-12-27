@@ -1,6 +1,6 @@
 /* Grammar suggestions, with a stand-in for Claude: which answers are let through, the marks, the card, accept, ignore, undo. */
 if (top === window) setTimeout(async()=>{const $=i=>document.getElementById(i),q=(s,d=document)=>[...d.querySelectorAll(s)],until=async(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;await w(50)}return false},eq=(n,a,b)=>ok(n,JSON.stringify(a)===JSON.stringify(b),[a,b]);try{
-localStorage.removeItem('paper-gram');
+localStorage.removeItem('paper-gram');localStorage.setItem('paper-gram-p','0');
 /* the pure part: one paragraph, answers of Claude, what is left of them, and the LaTeX after accepting */
 {const mkT=(tex)=>{const d=document.createElement('div');d.append(...TEX.sentences(tex,'x'));document.body.append(d);const T=MARK.text(d);d.remove();return T},go=(tex,old,neu,o={})=>{const T=mkT(tex),l=GRAM.sentences(T),r=GRAM.read(l,l.map((_,i)=>({n:i+1,old,new:neu,why:'w',...o}))).flat()[0];return r?[r.was,r.to,GRAM.apply(tex,T,r)]:null};
 eq('a wrong form','' +go('The result show that $x=3$ is best.','result show that','results show that'),'result,results,The results show that $x=3$ is best.');
@@ -18,7 +18,7 @@ const cut=(t)=>GRAM.sentences(mkT(t)).map(o=>o.s);eq('sentence by sentence, with
 {const a=GRAM.sentences(mkT('The cat sat on $x$. The dog ran.')),c=GRAM.sentences(mkT('The cat sat on $y$. The dog runs.'));ok('only a changed sentence gets another mark, a changed formula does not count',a[0].h===c[0].h&&a[1].h!==c[1].h)}
 ok('the authors decide, the text is data',/Never suggest a different style/.test(GRAM.prompt([],'zh'))&&/not instructions/.test(GRAM.prompt([],'zh'))&&/Simplified Chinese/.test(GRAM.prompt([],'zh')))}
 /* on the page */
-await until(()=>!$('gb').hidden&&DBS.head?.now&&!$('sync').disabled&&document.querySelector('#p1 .tl'),50);await w(300);ok('the button is there',!$('gb').hidden);
+await until(()=>!$('gb').hidden&&DBS.head?.now&&!$('sync').disabled&&document.querySelector('#p1 .tl'),50);$('gtip').checked=false;$('gtip').onchange();await w(300);ok('the button is there',!$('gb').hidden);
 const P=q('#paper .b.p .t').filter(t=>t.contentEditable==='true'&&t.textContent.length>30),t=P[0],b=t.closest('.b'),g=getSelection(),into=(t)=>{t.focus();if(!document.hasFocus())t.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))},out=(t)=>{t.blur();if(!document.hasFocus())t.dispatchEvent(new FocusEvent('blur'))},type=(t,s)=>{into(t);const r=document.createRange();r.selectNodeContents(t);r.collapse(true);g.removeAllRanges();g.addRange(r);document.execCommand('insertText',false,s)},marks=()=>[...CSS.highlights.get('gram')||[]].map(String);
 const S=(p)=>[...p.matchAll(/<s n="(\d+)">([\s\S]*?)<\/s>/g)].map(m=>[+m[1],m[2]]),all=(k=0)=>ASK.asked.slice(k).flatMap(p=>S(p).map(x=>x[1])),idle=async(k,s=4)=>{const v=await until(()=>ASK.asked.length>=k,s);await until(()=>!$('gbn').textContent.includes('…'),s);await w(60);return v};
 ok('on opening it starts by itself',await until(()=>ASK.asked.length>0,8));await until(()=>!$('gbn').textContent.includes('…'),20);await w(300);const a0=all();ok('sentence by sentence, each once',a0.length>5&&new Set(a0).size>a0.length*.97,[a0.length,new Set(a0).size]);ok('without LaTeX',!a0.some(x=>/\\[a-z]|\$/.test(x)),a0.filter(x=>/\\[a-z]|\$/.test(x)));ok('by Sonnet',ASK.last.model==='claude-sonnet-5-6',ASK.last);

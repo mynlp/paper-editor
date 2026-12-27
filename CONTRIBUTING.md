@@ -16,7 +16,7 @@ python3 tests/run.py          # about half a minute, needs only Python and Chrom
 | `page/compile.js`, `texworker.js` | run LaTeX in the browser |
 | `page/marks.js` | the same words in the text and in the PDF, for selecting on the PDF and marking comments |
 | `page/notes.js` | the comments of the page: one database document per person, put together to threads |
-| `page/grammar.js` | grammar suggestions: the question to Claude, which answers are let through, and putting an accepted one into the LaTeX |
+| `page/grammar.js` | grammar suggestions and advice for whole paragraphs: the questions to Claude, which answers are let through, and putting an accepted one into the LaTeX |
 | `page/refs.js` | what a citation or number points to, and the list that opens after `@` |
 | `page/find.js` | find and replace on the LaTeX behind the text |
 | `page/check.js` | the checks before a submission |
