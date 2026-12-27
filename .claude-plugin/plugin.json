@@ -1,5 +1,5 @@
 {
   "name": "paper-editor",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Turn a LaTeX paper into an editing page on claude.ai: edit text or LaTeX next to the PDF, comment, suggest changes, build the PDF in the browser with a live preview, and check it before you submit. With templates for ACL, NeurIPS, ICML, ICLR, CVPR, AAAI and COLM."
 }

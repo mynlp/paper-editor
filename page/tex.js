@@ -11,7 +11,7 @@ const TEX = (() => {
       const c = m[4].split(',').map((k) => maps.cites[k.trim()] || ['?' + k.trim(), '']), post = m[3] ?? m[2];
       e.textContent = m[1] === 't' ? c.map((x) => `${x[0]} (${x[1]})`).join('; ') : m[1] === 'author' ? c.map((x) => x[0]).join('; ') : m[1] === 'year' ? c.map((x) => x[1]).join('; ') : m[1] === 'alp' || m[1] === 'alt' ? c.map((x) => x.slice(0, 2).filter(Boolean).join(', ')).join('; ') + (post ? ', ' + post : '') : '(' + c.map((x) => x.slice(0, 2).filter(Boolean).join(', ')).join('; ') + (post ? ', ' + post : '') + ')'; e.classList.add('cite');
     } else if ((m = tex.match(/^\\(eq|c|C|auto)?ref\*?\{([^}]*)\}$/))) { const one = (l) => { const n = maps.labels[l] ?? '??', w = maps.types?.[l] || { fig: 'Figure', tab: 'Table', tbl: 'Table', sec: 'Section', app: 'Appendix', eq: 'Equation', eqn: 'Equation', alg: 'Algorithm' }[l.split(':')[0]]; return m[1] === 'eq' ? `(${n})` : m[1] && w ? w + '\u00a0' + n : n; }; e.textContent = m[2].split(',').map((l) => one(l.trim())).join(', '); e.classList.add('ref'); }
-    else if (tex === '\\S') e.textContent = '§'; else if (/^\\(LaTeX|TeX)(\{\})?$/.test(tex)) e.textContent = tex.replace(/[\\{}]/g, ''); else if (/^\\label\{/.test(tex)) { e.textContent = '⚑'; e.title = tex; } else if (tex === '\\\\') { e.textContent = '↵'; } else if (tex === '\\,') e.textContent = '\u2009'; else { e.textContent = tex; e.classList.add('rawtex'); }
+    else if (tex === '\\S') e.textContent = '§'; else if (/^\\(LaTeX|TeX)(\{\})?$/.test(tex)) e.textContent = tex.replace(/[\\{}]/g, ''); else if (/^\\label\{/.test(tex)) { e.textContent = '⚑'; e.title = tex; } else if (tex === '\\\\') { e.textContent = '↵'; } else if (tex === '\\item') { e.textContent = '•'; } else if (tex === '\\,') e.textContent = '\u2009'; else { e.textContent = tex; e.classList.add('rawtex'); }
     if ([...e.textContent].some((c) => c === '?')) e.classList.add('bad'); return e;
   };
   const render = (s) => {
@@ -67,5 +67,5 @@ const TEX = (() => {
     return o;
   };
   const serialise = (el) => walk(el).replace(/[ \t]*\n[ \t\n]*/g, '\n\n').replace(/^\s+|\s+$/g, '');
-  return { render, split, sentences, chip, serialise, end, esc, set: (m) => (maps = m), ok: (tex) => { const d = document.createElement('div'); d.append(...sentences(tex, 'x')); return serialise(d) === tex; } };
+  return { raw: walk, render, split, sentences, chip, serialise, end, esc, set: (m) => (maps = m), ok: (tex) => { const d = document.createElement('div'); d.append(...sentences(tex, 'x')); return serialise(d) === tex; } };
 })();
