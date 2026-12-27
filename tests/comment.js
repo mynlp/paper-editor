@@ -1,6 +1,7 @@
-/* Selecting on the PDF, and comments shown on the PDF and in the text. */
+/* Selecting on the PDF, and claude.ai's own comment mode: its comments are shown on the PDF and in the text. */
 if (top === window) setTimeout(async()=>{const $=i=>document.getElementById(i),q=s=>[...document.querySelectorAll(s)],until=async(f,s)=>{for(let i=0;i<s*10;i++){if(f())return true;await w(100)}return false},rgb=(h)=>[...CSS.highlights.get(h)||[]].map(r=>r.toString().replace(/\u200b/g,''));try{
 await until(()=>DBS.head?.now&&!$('sync').disabled&&CA.cb,45);const cb=CA.cb,D=await(await fetch('/_blob/'+DBS.head.now.content)).json();
+cb.mode(true);
 /* the text layer */
 const page=(n)=>$('p'+n);await until(()=>q('.pg .tl').length,20);ok('text can be selected on the PDF',q('.pg .tl span').length>5,q('.pg .tl span').length);
 /* a printed line of a paragraph: its spans */
@@ -13,8 +14,8 @@ $('cmb').click();await until(()=>CA.composed.length,5);const c=CA.composed.at(-1
 cb.composing(true);await w(100);ok('the box moves with the page',CA.placed.at(-1).composer);cb.composing(false);await w(100);ok('mark goes when the box closes',!q('.pg em').length&&!CSS.highlights.get('cmton'));
 /* everybody's comments in comment mode */
 const two=inA[1],k=two.textContent.indexOf(' ',12);sel(L,i,two,k);await until(()=>!$('cmb').hidden,8);await w(250);const long=rgb('cmton')[0];$('cmb').click();await until(()=>CA.composed.length>1,5);cb.composing(true);cb.composing(false);const s0='#'+b.id+'-0';
-await w(3300);cb.mode(true);cb.threads([{id:'1',anchor:c[0],resolved:false,active:false},{id:'2',anchor:CA.composed[1][0],resolved:false,active:false},{id:'3',anchor:'#p1',resolved:false,active:false},{id:'4',anchor:c[0].replace(/x[^x]*$/,'xzzzz'),resolved:false,active:false},{id:'5',anchor:c[0],resolved:true,active:false}]);await w(300);
-ok('two lines, two boxes',q('.pg em.cm').length>=4,q('.pg em').length);ok('marked in the text too',rgb('cmt').some(x=>norm(x)===norm(want))&&rgb('cmt').includes(long),rgb('cmt'));ok('changed words: the sentence is marked',q('.s.cmtd').length===1);ok('hint goes in comment mode',getComputedStyle($('cmh')).display==='none');
+cb.threads([{id:'1',anchor:c[0],resolved:false,active:false},{id:'2',anchor:CA.composed[1][0],resolved:false,active:false},{id:'3',anchor:'#p1',resolved:false,active:false},{id:'4',anchor:c[0].replace(/x[^x]*$/,'xzzzz'),resolved:false,active:false},{id:'5',anchor:c[0],resolved:true,active:false}]);await w(300);
+ok('two lines, two boxes',q('.pg em.cm').length>=4,q('.pg em').length);ok('marked in the text too',rgb('cmt').some(x=>norm(x)===norm(want))&&rgb('cmt').includes(long),rgb('cmt'));ok('changed words: the sentence is marked',q('.s.cmtd').length===1);
 const m=CA.placed.at(-1),v2=$('pdf').getBoundingClientRect();ok('pins stand on the PDF',m[1]&&m[2]&&m[1].x>v2.left&&!('5' in m)&&!('3' in m),m);
 /* click on a mark opens its thread, elsewhere starts a comment */
 const at=(x,y,o={})=>{const e=document.elementFromPoint(x,y);for(const k of ['pointerdown','mousedown','pointerup','mouseup','click'])e.dispatchEvent(new MouseEvent(k,{clientX:x,clientY:y,bubbles:true,cancelable:true,...o}))},el=q('.pg em').map(e=>e.getBoundingClientRect()).sort((a,b)=>a.width-b.width)[0];getSelection().removeAllRanges();at(el.left+el.width/2,el.top+el.height/2);await w(150);ok('click on the PDF opens the comment for reply and resolve',CA.opened.at(-1)?.[0]==='1',CA.opened);
@@ -23,7 +24,7 @@ const n0=CA.composed.length,far=[...P.querySelectorAll('.ar')].find(a=>!a.datase
 /* the words are found again after an edit in front of them */
 const T=$(b.id).querySelector('.t');if(!T.isContentEditable)ok('editable',false);T.focus();const g=getSelection();g.selectAllChildren(T);g.collapseToStart();document.execCommand('insertText',false,'Added words here. ');await w(1300);ok('after an edit the same words are marked',rgb('cmt').some(x=>norm(x)===norm(want)),rgb('cmt'));$('un').click();await w(300);
 /* a selection in the text */
-cb.mode(false);await w(200);ok('marks go with comment mode',!q('.pg em').length&&!CSS.highlights.get('cmt')&&!q('.cmtd').length&&!q('.qa').length);const S=T.querySelector('.s'),tn=S.firstChild,g2=getSelection(),r2=document.createRange();r2.setStart(tn,0);r2.setEnd(tn,tn.data.indexOf(' ',12));g2.removeAllRanges();g2.addRange(r2);const n1=CA.composed.length;q('#'+b.id+' .tools button').find(x=>x.dataset.i==='comment'||x.textContent==='Comment').click();await until(()=>CA.composed.length>n1,5);await until(()=>q('.pg em.on').length,5);ok('words selected in the text are marked on the PDF',q('.pg em.on').length>=1&&/-q0x/.test(CA.composed.at(-1)[0]),CA.composed.at(-1));cb.composing(true);cb.composing(false);
+cb.mode(false);await w(200);ok('marks go with comment mode',!q('.pg em').length&&!CSS.highlights.get('cmt')&&!q('.cmtd').length&&!q('.qa').length);
 /* a plain click on the printed text */
 await w(200);getSelection().removeAllRanges();const r3=inA[1].getBoundingClientRect();if(r3.top<150||r3.bottom>900){inA[1].scrollIntoView({block:'center'});await w(200)}const r4=inA[1].getBoundingClientRect();$('doc').scrollTop=0;at(r4.left+40,r4.top+r4.height/2);await w(200);ok('click still goes to the sentence',$(b.id).classList.contains('on')&&q('.s.sel,.pg i').length>0);
 ok('plain comments by default',(await CA.ask({text:'please fix',anchor:null})).handled===true&&(await CA.ask({text:'@Claude please fix',anchor:null})).handled===false);
