@@ -712,7 +712,7 @@
     placeSay = () => { say(() => L('back1', secOf(b) || L('top')) + ' '); const x = mk('button', '', L('totop')); x.type = 'button'; x.onclick = async () => { touched = true; if (srcOn) await setSrc(false); $('doc').scrollTop = $('pdf').scrollTop = 0; on?.el.classList.remove('on'); on = null; pickS(null); savePlace(); say(''); }; $('msg').append(x); }; if (!first) placeSay(); };
   /* ---- what a citation or a number points to: shown while the mouse rests on it, in the text and in the PDF; a click on a number goes there, and `Back` returns ---- */
   let RL = null; const refL = () => { const k = D; if (RL?.k !== k || RL.n !== edits.size) RL = { k, n: edits.size, l: REFS.places(D, cur) }; return RL.l; }, keysOf = (t) => REFS.used(t), aim = (k) => refL().find((x) => x.key === k);
-  const isLink = (t) => /^\\([a-zA-Z]*cite[a-z]*|(eq|c|C|auto)?ref)\*?[[{]/.test(t || ''), isRef = (t) => /^\\(eq|c|C|auto)?ref\*?\{/.test(t || '');
+  const isLink = (t) => /^\\([a-zA-Z]*cite[a-z]*|(eq|c|C|auto)?ref)\*?[[{]/.test(t || ''), isRef = (t) => /^\\(eq|c|C|auto|sub)?ref\*?\{/.test(t || '');
   /* the citation or number under the mouse: {tex, r: its place on the screen, b, chip} */
   const under = (el, x, y) => {
     let c = el.closest?.('#paper .chip'); if (c) { if (!isLink(c.dataset.tex)) return null; const l = [...c.getClientRects()], r = l.find((q) => q.left - 1 <= x && x <= q.right + 1 && q.top - 1 <= y && y <= q.bottom + 1) || l[0]; return { tex: c.dataset.tex, r, chip: c, b: B.get(c.closest('.b')?.id) }; }
