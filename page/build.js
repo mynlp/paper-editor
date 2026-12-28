@@ -19,8 +19,9 @@ const PAPER = (() => {
       if (m) {
         let e = n; const z = m[3] ? (m[3] === '$$' ? '$$' : '\\]') : `\\end{${m[1]}${m[2]}}`; if (m[3] === '$$' ? !/\S.*\$\$/.test(s.slice(2)) : !s.includes(z)) { e++; while (e < L.length && !L[e].includes(z)) e++; } if (e === L.length) throw { code: 'noend', near: s };
         const k = L.slice(n, e + 1).join(''), body = k.replace(/\n+$/, ''); n = e + 1; if (m[1] === 'thebibliography' || m[1] === 'comment') { fixed(k); continue; } const env = m[3] || MATH.test(m[1]) ? 'equation' : /table|tabular/.test(m[1]) ? 'table' : /^algorithm/.test(m[1]) ? 'algorithm' : 'figure';
-        const c = env === 'equation' ? null : /\\caption\s*(?:\[[^\]]*\])?\{/.exec(k); if (!c) { add('raw', body, '', k.slice(body.length), { env, wide: !!m[2], bare: env !== 'equation' }); continue; }
-        const q = c.index + c[0].length - 1, ce = end(k, q), label = k.slice(ce).match(/\\label\{([^}]*)\}/)?.[1] || k.match(/\\label\{([^}]*)\}/)?.[1] || '';
+        const o = k.replace(/\\begin\{(sub(?:figure|table))\}[\s\S]*?\\end\{\1\}/g, (x) => ' '.repeat(x.length)); /* the parts of a figure have captions and labels of their own */
+        const c = env === 'equation' ? null : /\\caption\s*(?:\[[^\]]*\])?\{/.exec(o); if (!c) { add('raw', body, '', k.slice(body.length), { env, wide: !!m[2], bare: env !== 'equation' }); continue; }
+        const q = c.index + c[0].length - 1, ce = end(k, q), label = k.slice(ce).match(/\\label\{([^}]*)\}/)?.[1] || o.match(/\\label\{([^}]*)\}/)?.[1] || '';
         add('raw', k.slice(0, c.index), '', '', { env, wide: !!m[2] || m[1] === 'strip', label }); add('caption', k.slice(q + 1, ce - 1), k.slice(c.index, q + 1), k.slice(ce - 1), { env, label }); continue;
       }
       n++;
