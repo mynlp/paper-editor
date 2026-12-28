@@ -47,3 +47,29 @@ const ZIP = (files) => {
   const len = dir.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, dir.length / 2, true); e.setUint16(10, dir.length / 2, true); e.setUint32(12, len, true); e.setUint32(16, at, true);
   const all = [...out, ...dir, new Uint8Array(e.buffer)], z = new Uint8Array(all.reduce((a, x) => a + x.length, 0)); let p = 0; for (const x of all) { z.set(x, p); p += x.length; } return z;
 };
+/* the order of the sections. main.tex = what stands before the first heading + parts: a heading with everything up to the next one (`b012`), and walls that stay where they are (`#0`: \bibliography, \appendix, \end{document}). An order is these names with spaces between them; S = segments as in app.js */
+const ORDER = (() => {
+  const WALL = /^[ \t]*\\(?:appendix|bibliography|printbibliography|maketitle|(?:begin|end)\{(?:document|abstract|appendices|thebibliography)\})(?![a-zA-Z])/, WITH = /^[ \t]*(?:$|%|\\(?:clearpage|cleardoublepage|newpage|onecolumn|twocolumn|bibliographystyle|balance)\b)/;
+  const isBib = (x) => x.kind === 'raw' && /^\s*\\begin\{thebibliography\}/.test(x.tex), isWall = (x) => x[0] === '#';
+  /* where the lines of a wall begin; the length of t when there is none. The first line belongs to the text before it */
+  const wallAt = (t) => { const L = t.split('\n'); let k = L.findIndex((l, i) => (i || !t.indexOf('\\')) && WALL.test(l)); if (k < 0) return t.length; let j = k; while (j > 1 && WITH.test(L[j - 1])) j--; while (j < k && !L[j].trim()) j++; return L.slice(0, j).reduce((n, l) => n + l.length + 1, 0); };
+  /* where a heading begins, with the comment lines right above it */
+  const headAt = (t) => { let p = t.lastIndexOf('\n') + 1; for (;;) { const q = t.lastIndexOf('\n', p - 2) + 1; if (q <= 0 || q >= p || !/^[ \t]*%/.test(t.slice(q, p))) return p; p = q; } };
+  const parts = (S) => {
+    const seq = [], body = new Map(), pre = []; let cur = pre, k = 0; const start = (id) => { seq.push(id); body.set(id, (cur = [])); }, wall = () => { if (cur !== pre && !isWall(seq.at(-1))) start('#' + k++); }, push = (x, tex) => { if (tex) cur.push({ ...x, tex }); };
+    S.forEach((x, i) => { if (x.kind !== 'gap') { if (isBib(x)) wall(); return push(x, x.tex); } const h = S[i + 1]?.kind === 'head' ? S[i + 1].id : null, p = h ? headAt(x.tex) : x.tex.length, t = x.tex.slice(0, p), q = wallAt(t); push(x, t.slice(0, q)); if (q < t.length) { wall(); push(x, t.slice(q)); } if (h) { start(h); push(x, x.tex.slice(p)); } });
+    return { pre, seq, body };
+  };
+  /* an order made for other sections (somebody added or removed one since): new ones follow the one they follow now */
+  const fit = (t, seq) => { const o = t.split(' ').filter((x, i, l) => seq.includes(x) && l.indexOf(x) === i); seq.forEach((x, i) => { if (!o.includes(x)) o.splice(i ? o.indexOf(seq[i - 1]) + 1 : 0, 0, x); }); const e = seq.at(-1); if (e && isWall(e) && o.at(-1) !== e) { o.splice(o.indexOf(e), 1); o.push(e); } return o; };
+  const put = (P, o) => { const out = [...P.pre]; o.forEach((id, i) => { const l = P.body.get(id), t = l.map((x) => x.tex).join(''); out.push(...l); if (l.length && i < o.length - 1 && !/\n[ \t]*\n[ \t]*$/.test(t)) out.push({ id: l.at(-1).id, kind: 'gap', tex: /\n[ \t]*$/.test(t) ? '\n' : '\n\n' }); }); return out; };
+  /* every \begin has its \end inside the part, so that it can go elsewhere */
+  const whole = (l) => { const n = new Map(); for (const m of l.map((x) => x.tex).join('').replace(/(^|[^\\])%[^\n]*/g, '$1').replace(/\\begin\{(verbatim|lstlisting)\}[\s\S]*?\\end\{\1\}/g, '').matchAll(/\\(begin|end)\{([^}]*)\}/g)) n.set(m[2], (n.get(m[2]) || 0) + (m[1] === 'begin' ? 1 : -1)); return [...n.values()].every((v) => !v); };
+  /* a section with its subsections; lev = the level of a heading, 0 for a wall */
+  const unit = (o, id, lev) => { const i = o.indexOf(id); let j = i + 1; while (j < o.length && lev(o[j]) > lev(id)) j++; return o.slice(i, j); };
+  /* the places [0 .. rest.length) a unit of level v may go to, each before rest[i]: a section never into another one, a subsection only below a heading that is at most one level higher */
+  const spots = (rest, v, lev) => { const top = Math.min(...rest.filter((x) => !isWall(x)).map(lev), v); return rest.map((_, i) => i).filter((i) => lev(rest[i]) <= v && (v === top ? true : i > 0 && !isWall(rest[i - 1]) && lev(rest[i - 1]) >= v - 1)); };
+  /* the headings that moved: those that were dragged (`by`) if that explains the new order, else all but the longest run that kept its order */
+  const moved = (seq, o, by = []) => { const w = (l) => l.filter((x) => !by.includes(x)).join(); if (by.length && w(seq) === w(o)) return new Set(o.filter((x) => by.includes(x))); const at = o.map((x) => seq.indexOf(x)), n = at.map(() => 1), from = at.map(() => -1); let b = 0; at.forEach((v, i) => { for (let j = 0; j < i; j++) if (at[j] < v && n[j] + 1 > n[i]) { n[i] = n[j] + 1; from[i] = j; } if (n[i] > n[b]) b = i; }); const keep = new Set(); for (let i = o.length ? b : -1; i >= 0; i = from[i]) keep.add(o[i]); return new Set(o.filter((x) => !keep.has(x) && !isWall(x))); };
+  return { parts, fit, put, whole, unit, spots, moved, isWall, isBib };
+})();
