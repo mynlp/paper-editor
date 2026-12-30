@@ -23,5 +23,8 @@ at(el(G.id),0);key('Backspace');await w(900);ok('Backspace joins',T1(B)==='Beta 
 /* text and an empty line at once */
 at(el(E.id),0);say('New ');await w(900);
 await synced();const L=latest(),p=L.indexOf('Alpha');ok('LaTeX',L.slice(p).startsWith('Alpha has a few words.\n\nBeta has a few words. Gamma has a few words.\n\nNew Delta has a few words.\n'),L.slice(p,p+160));ok('nothing is close or changed now',!q('#paper .b.join').length&&!q('#paper .ch').length);
+/* a paragraph is typed again into the one before and deleted; it keeps its number, and deleting it once more must count */
+{const X=by('Alpha'),Y=by('Beta'),x='Alpha has a few words.',y='Beta has a few words. Gamma has a few words.',gone=(b)=>({base:y,tex:'',kind:'para',at:new Date().toISOString(),by:'u_b'});DBS.edits??={};DBS.edits[X.id]={base:x,tex:x+'\n\n'+y,kind:'para',at:new Date().toISOString(),by:'u_b'};DBS.edits[Y.id]=gone();FIRE('edits');await until(()=>$(Y.id).classList.contains('gone'),3);await synced();const Z=by('Beta');ok('typed again and synced',latest().split(y).length===2&&Z?.id===Y.id,[Y.id,Z?.id]);
+DBS.edits[Z.id]=gone();FIRE('edits');ok('deleted again: shown',await until(()=>$(Z.id).classList.contains('gone'),3));$('sync').click();await until(()=>!$('sync').disabled&&!Object.keys(DBS.edits||{}).length,30);ok('and gone from the LaTeX',!latest().includes(y))}
 
 }catch(e){R.push('ERR '+(e.stack||JSON.stringify(e)))}await fetch('r.txt',{method:'POST',body:R.join('\n')+'\n'})},1500)
