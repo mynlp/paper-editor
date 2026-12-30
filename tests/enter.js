@@ -1,0 +1,27 @@
+/* Two blocks with only a line break between them are one paragraph in the PDF: Enter where they meet makes them two. */
+if (top === window) setTimeout(async()=>{const $=i=>document.getElementById(i),q=(s,d=document)=>[...d.querySelectorAll(s)],until=async(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;await w(50)}return false},eq=(n,a,b)=>ok(n,JSON.stringify(a)===JSON.stringify(b),[a,b]);try{
+await until(()=>DBS.head?.now&&!$('sync').disabled&&document.querySelector('#p1 .tl'),50);await w(300);
+const g=getSelection(),el=(id)=>$(id).querySelector('.t'),tex=(id)=>DBS.edits?.[id]?.tex,key=(k)=>{const n=g.focusNode,t=(n.nodeType===1?n:n.parentElement).closest('.t'),e=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});t.dispatchEvent(e);return e.defaultPrevented},
+at=(t,n)=>{const T=MARK.text(t);t.closest('.t').focus();const r=document.createRange();if(!T.p.length)r.selectNodeContents(t);else if(n<T.p.length)r.setStart(...T.p[n]);else r.setStart(T.p.at(-1)[0],T.p.at(-1)[1]+1);r.collapse(true);g.removeAllRanges();g.addRange(r)},
+where=()=>{const n=g.focusNode,t=(n.nodeType===1?n:n.parentElement).closest('.t'),r=document.createRange();r.setStart(t,0);r.setEnd(g.focusNode,g.focusOffset);return[t.closest('.b').id,r.toString().replace(/\u200b/g,'').length]},say=(s)=>document.execCommand('insertText',false,s),parts=(id)=>q('.pp',el(id)).map(e=>e.textContent),T1=(b)=>b.querySelector('.t').textContent.trim(),undo=async()=>{$('un').click();await w(150)};
+const latest=()=>Object.values(DBS.versions).sort((a,b)=>a.at<b.at?1:-1)[0].tex,synced=async()=>{$('sync').click();await until(()=>!$('sync').disabled&&/up to date/.test($('msg').textContent)&&!Object.keys(DBS.edits||{}).length,30);await w(500)},gapOf=(b)=>DBS.edits?.['g-'+b.id],near=(b)=>b.getBoundingClientRect().top-b.previousElementSibling.getBoundingClientRect().bottom,by=(s)=>q('#paper .b.p').find(b=>T1(b).startsWith(s));
+/* four paragraphs below a heading; in the LaTeX view the empty lines between them become line breaks */
+$('m-src').click();await until(()=>document.querySelector('.CodeMirror'),10);await w(500);const C=document.querySelector('.CodeMirror').CodeMirror,v0=C.getValue(),h0=v0.indexOf('\n',v0.indexOf('\\section{'))+1;C.replaceRange('\nAlpha has a few words.\nBeta has a few words.\nGamma has a few words.\nDelta has a few words.\n\n',C.posFromIndex(h0),C.posFromIndex(h0),'+input');await w(1200);$('mode').querySelectorAll('button')[0].click();await w(400);await synced();
+const A=by('Alpha'),B=by('Beta'),G=by('Gamma'),E=by('Delta');ok('four blocks',!!(A&&B&&G&&E),q('#paper .b.p').map(T1).slice(0,6));ok('the first is a paragraph of its own',!A.classList.contains('join'));ok('the others stand close to the one before',[B,G,E].every(b=>b.classList.contains('join')&&near(b)<6),[B,G,E].map(near));
+/* Enter at the start of the second line */
+at(el(B.id),0);ok('Enter at the start is dealt with',key('Enter'));await w(100);ok('as far apart as other paragraphs',!B.classList.contains('join')&&near(B)>10,near(B));eq('the cursor stays at its start',where(),[B.id,0]);ok('no empty paragraph',!parts(B.id).length,parts(B.id));ok('saved as an empty line',await until(()=>gapOf(B)?.tex==='\n\n'&&gapOf(B).base==='\n',3),gapOf(B));ok('one saved change',/1 saved/.test($('state').textContent),$('state').textContent);ok('it is marked as changed',B.classList.contains('ch'));ok('no box for new text',!q('#paper .newp').length);
+await undo();ok('undo',B.classList.contains('join')&&!B.classList.contains('ch')&&await until(()=>!gapOf(B),3),gapOf(B));$('re').click();await w(200);ok('redo',!B.classList.contains('join')&&await until(()=>gapOf(B),3));
+{const u=q('.tools button',B).find(e=>e.dataset.i==='undo');ok('Undo of the paragraph can be used',!u.hidden);u.click();await w(200);ok('and takes it back',B.classList.contains('join')&&u.hidden&&await until(()=>!gapOf(B),3))}
+at(el(B.id),0);key('Enter');await w(100);key('Enter');await w(50);eq('Enter once more: an empty paragraph as everywhere',parts(B.id)[0],'');el(B.id).blur();el(B.id).dispatchEvent(new FocusEvent('blur'));await w(100);
+/* Enter at the end of a line, and in the middle */
+at(el(B.id),T1(B).length);key('Enter');await w(100);ok('Enter at the end: the next one is a paragraph',!G.classList.contains('join')&&!parts(B.id).length,parts(B.id));eq('with the cursor in it',where(),[G.id,0]);
+at(el(E.id),6);key('Enter');await w(900);ok('Enter in the middle is as before',E.classList.contains('join')&&parts(E.id).length===2&&!gapOf(E),parts(E.id));await undo();
+/* somebody else */
+DBS.edits['g-'+E.id]={base:'\n',tex:'\n\n',kind:'gap',at:new Date().toISOString(),by:'u_b',src:true};FIRE('edits');ok('the same by somebody else shows',await until(()=>!E.classList.contains('join'),3));
+/* Backspace still joins, over the new empty line too */
+at(el(G.id),0);key('Backspace');await w(900);ok('Backspace joins',T1(B)==='Beta has a few words. Gamma has a few words.',T1(B));
+/* text and an empty line at once */
+at(el(E.id),0);say('New ');await w(900);
+await synced();const L=latest(),p=L.indexOf('Alpha');ok('LaTeX',L.slice(p).startsWith('Alpha has a few words.\n\nBeta has a few words. Gamma has a few words.\n\nNew Delta has a few words.\n'),L.slice(p,p+160));ok('nothing is close or changed now',!q('#paper .b.join').length&&!q('#paper .ch').length);
+
+}catch(e){R.push('ERR '+(e.stack||JSON.stringify(e)))}await fetch('r.txt',{method:'POST',body:R.join('\n')+'\n'})},1500)
