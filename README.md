@@ -26,7 +26,7 @@ Everybody gets their own page in their own account. Nobody sees another person's
 The style files are the official ones, unchanged. Check the conference page for a newer version before you submit. To add a conference: a folder in `templates/` with the style files, `main.tex`, `references.bib` and `template.json` (`name`, `note`, `limit` = pages, `after` = headings that end the main text; optional: `total` = pages in all, `need` = [[pattern, name]] of parts that must be there, `forbid` = packages that are not allowed).
 
 ## Folders
-`page/` the page, `engine/` LaTeX for the browser, `templates/`, `tools/pack.py` makes a page from a paper, `tools/refs.py` collects the cited papers for Explain, `skills/` the instructions for Claude, `tests/` checks in Chrome.
+`page/` the page, `engine/` LaTeX for the browser, `templates/`, `tools/pack.py` makes a page from a paper, `tools/refs.py` collects the cited papers for Explain, `tools/refcheck.py` finds invented or wrong references, `skills/` the instructions for Claude, `tests/` checks in Chrome.
 
 ## Contributing
 Ideas, bugs and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
