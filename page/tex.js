@@ -12,7 +12,7 @@ const TEX = (() => {
       e.textContent = m[1] === 't' ? c.map((x) => `${x[0]} (${x[1]})`).join('; ') : m[1] === 'author' ? c.map((x) => x[0]).join('; ') : m[1] === 'year' ? c.map((x) => x[1]).join('; ') : m[1] === 'alp' || m[1] === 'alt' ? c.map((x) => x.slice(0, 2).filter(Boolean).join(', ')).join('; ') + (post ? ', ' + post : '') : '(' + c.map((x) => x.slice(0, 2).filter(Boolean).join(', ')).join('; ') + (post ? ', ' + post : '') + ')'; e.classList.add('cite');
     } else if ((m = tex.match(/^\\(eq|c|C|auto|sub)?ref\*?\{([^}]*)\}$/))) { const one = (l) => { const n = maps.labels[l] ?? '??', w = maps.types?.[l] || { fig: 'Figure', tab: 'Table', tbl: 'Table', sec: 'Section', app: 'Appendix', eq: 'Equation', eqn: 'Equation', alg: 'Algorithm' }[l.split(':')[0]]; return m[1] === 'eq' ? `(${n})` : m[1] === 'sub' ? n.replace(/^[\dA-Z.]+(?=[a-z])/, '') : m[1] && w ? w + '\u00a0' + n : n; }; e.textContent = m[2].split(',').map((l) => one(l.trim())).join(', '); e.classList.add('ref'); }
     else if (/^\\footnote\{/.test(tex) && end(tex, 9) === tex.length) { e.classList.add('fnote'); e.title = tex.slice(10, -1); e.setAttribute('role', 'note'); e.setAttribute('aria-label', tex.slice(10, -1)); }
-    else if (tex === '\\S') e.textContent = '§'; else if (/^\\(LaTeX|TeX)(\{\})?$/.test(tex)) e.textContent = tex.replace(/[\\{}]/g, ''); else if (/^\\label\{/.test(tex)) { e.textContent = '⚑'; e.title = tex; } else if (tex === '\\\\') { e.textContent = '↵'; } else if (tex === '\\item') { e.textContent = '•'; } else if (tex === '\\,') e.textContent = '\u2009'; else { e.textContent = tex; e.classList.add('rawtex'); }
+    else if (tex === '\\S') e.textContent = '§'; else if (/^\\(LaTeX|TeX)(\{\})?$/.test(tex)) e.textContent = tex.replace(/[\\{}]/g, ''); else if (/^\\label\{/.test(tex)) { e.textContent = '⚑'; e.title = tex; } else if (tex === '\\\\') { e.textContent = '↵'; } else if (tex === '\\item') { e.textContent = '•'; } else if (tex === '\\,') e.textContent = '\u2009'; else if (/^\{[,.:;]\}$/.test(tex)) e.textContent = tex[1]; else { e.textContent = tex; e.classList.add('rawtex'); }
     if ([...e.textContent].some((c) => c === '?')) e.classList.add('bad'); return e;
   };
   const render = (s) => {
@@ -28,6 +28,7 @@ const TEX = (() => {
         while (s[j] === '[' || s[j] === '{') { const e = s[j] === '[' ? s.indexOf(']', j) + 1 : end(s, j); if (e <= 0) break; j = e; }
         flush(); f.append(chip(s.slice(i, j))); i = j; continue;
       }
+      if (c === '{' && /^\{[,.:;]\}/.test(s.slice(i, i + 3))) { flush(); f.append(chip(s.slice(i, i + 3))); i += 3; continue; }
       if (c === '{') { const m = s.slice(i).match(/^\{\\(bf|bfseries|em|it|itshape|tt|ttfamily|sl)\s+/), e = m ? end(s, i) : -1; if (e > 0) { flush(); const n = document.createElement(/^bf/.test(m[1]) ? 'b' : /^tt/.test(m[1]) ? 'code' : 'i'); n.dataset.g = m[0]; n.append(render(s.slice(i + m[0].length, e - 1))); f.append(n); i = e; continue; } }
       if (c === '$') { let j = i + 1; while (j < s.length && s[j] !== '$') j += s[j] === '\\' ? 2 : 1; if (j < s.length) { flush(); f.append(chip(s.slice(i, j + 1))); i = j + 1; continue; } }
       if (s.startsWith('---', i)) { t += '—'; i += 3; } else if (s.startsWith('--', i)) { t += '–'; i += 2; } else if (s.startsWith('``', i)) { t += '“'; i += 2; } else if (s.startsWith("''", i)) { t += '”'; i += 2; }

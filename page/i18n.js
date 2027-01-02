@@ -48,7 +48,7 @@ const I18N = (() => {
     s2: ['Building the PDF: LaTeX run $0…', '正在编译 PDF：第 $0 遍…', 'PDF を作成中：LaTeX $0 回目…'],
     s3: ['Building the PDF: linking text and pages…', '正在编译 PDF：对应文字和页面位置…', 'PDF を作成中：本文とページを対応づけています…'],
     s4: ['Building the PDF: saving…', '正在编译 PDF：保存…', 'PDF を作成中：保存しています…'],
-    s5: ['The PDF is up to date for everyone: $0 pages, main text ends on page $1.', 'PDF 已更新，所有人都会看到：共 $0 页，正文到第 $1 页。', 'PDF を更新しました。全員に表示されます：全 $0 ページ、本文は $1 ページまで。'],
+    s5: ['The PDF is up to date for everyone.', 'PDF 已更新，所有人都会看到。', 'PDF を更新しました。全員に表示されます。'], autos: ['Saved. What you type is always saved by itself; “Sync to PDF” puts it into the PDF for everyone.', '已保存。你写的内容会自动保存；点“同步到 PDF”后，所有人的 PDF 才会更新。', '保存しました。入力した内容は自動で保存されます。「PDF に反映」を押すと、全員の PDF に入ります。'], barmore: ['More buttons', '更多按钮', 'その他のボタン'],
     undef: ['LaTeX could not resolve: $0.', 'LaTeX 没有找到：$0。', 'LaTeX で解決できませんでした：$0。'],
     left: ['Changes left out because the text under them has changed: $0. They are still marked in the text.', '有 $0 处修改没有写入，因为它们下面的原文已经变了，仍标在文字里。', '元の文が変わっているため反映しなかった変更：$0 件。本文に印が残っています。'],
     nothing: ['There is no change to sync.', '没有需要同步的修改。', '反映する変更はありません。'],
