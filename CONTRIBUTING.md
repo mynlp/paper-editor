@@ -18,6 +18,7 @@ python3 tests/run.py          # about half a minute, needs only Python and Chrom
 | `page/notes.js` | the comments of the page: one database document per person, put together to threads |
 | `page/grammar.js` | grammar suggestions and advice for whole paragraphs: the questions to Claude, which answers are let through, and putting an accepted one into the LaTeX |
 | `page/refs.js` | what a citation or number points to, and the list that opens after `@` |
+| `page/insert.js` | the LaTeX of figures, tables, formulas and headings that the button Insert puts in |
 | `page/find.js` | find and replace on the LaTeX behind the text |
 | `page/check.js` | the checks before a submission |
 | `page/tex.js` | shows LaTeX as text and turns edits back into LaTeX |
