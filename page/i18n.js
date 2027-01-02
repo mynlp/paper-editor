@@ -41,6 +41,7 @@ const I18N = (() => {
     unsaved: ['Some changes are not saved yet, so nothing was synced.', '有修改还没存上，先不同步。', '保存できていない変更があるため、反映を中止しました。'], 
     
     
+    first: ['This page is new: its text and PDF are being made in this browser for the first time. This can take a minute. Please keep the page open until they appear.', '这是新页面，正在这个浏览器里第一次生成正文和 PDF，可能要一分钟。请不要关掉页面，等它们显示出来。', '新しいページです。本文と PDF をこのブラウザーで初めて作成しています。1 分ほどかかることがあります。表示されるまでページを閉じないでください。'], firstr: ['This page has no PDF yet. It appears when somebody who can edit opens the page.', '这个页面还没有 PDF，等有编辑权限的人打开一次就会生成。', 'このページにはまだ PDF がありません。編集できる人が開くと作成されます。'], busy1: ['Another window is making the PDF, or was closed while doing so. This window goes on by itself within two minutes.', '另一个窗口正在生成 PDF，或者中途被关掉了。两分钟内这个窗口会自动接着做。', '別のウィンドウが PDF を作成中か、途中で閉じられました。2 分以内にこのウィンドウが自動で続けます。'],
     busy: ['Someone else is building the PDF right now. Your changes are saved; try again in a moment.', '别人正在编译 PDF。你的修改都已保存，稍等一下再点。', 'ほかの人が PDF を作成中です。変更は保存済みです。少し待ってからもう一度押してください。'],
     bld: ['$0 is building the PDF', '$0 正在编译 PDF', '$0 が PDF を作成中'],
     s1: ['Building the PDF: starting LaTeX in this browser (about 25 MB the first time)…', '正在编译 PDF：在这个浏览器里启动 LaTeX（第一次要下载约 25 MB）…', 'PDF を作成中：このブラウザーで LaTeX を起動しています（初回は約 25 MB）…'],
