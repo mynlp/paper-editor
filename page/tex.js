@@ -3,14 +3,14 @@ const TEX = (() => {
   const CMD = { textit: 'i', emph: 'i', textbf: 'b', texttt: 'code', underline: 'u', paragraph: 'b' };
   const ESC = { '%': 1, '&': 1, _: 1, '#': 1 };
   const end = (s, i) => { let d = 0; for (let j = i; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) return j + 1; } return -1; };
-  let maps = { labels: {}, cites: {} };
+  let maps = { labels: {}, cites: {} }; const soon = new Map(); /* labels that are not synced yet: key -> number, or … */
   const chip = (tex) => {
     const e = document.createElement('span'); e.className = 'chip'; e.contentEditable = 'false'; e.dataset.tex = tex; let m;
     if (tex[0] === '$') { e.classList.add('math'); e.textContent = tex.slice(1, -1); if (window.katex) try { katex.render(tex.slice(1, -1), e, { throwOnError: false, macros: { ...maps.macros } }); } catch {} }
     else if ((m = tex.match(/^\\cite([tp]?|alp|alt|author|year|yearpar)\*?(?:\[([^\]]*)\])?(?:\[([^\]]*)\])?\{([^}]*)\}$/))) {
       const c = m[4].split(',').map((k) => maps.cites[k.trim()] || ['?' + k.trim(), '']), post = m[3] ?? m[2];
       e.textContent = m[1] === 't' ? c.map((x) => `${x[0]} (${x[1]})`).join('; ') : m[1] === 'author' ? c.map((x) => x[0]).join('; ') : m[1] === 'year' ? c.map((x) => x[1]).join('; ') : m[1] === 'alp' || m[1] === 'alt' ? c.map((x) => x.slice(0, 2).filter(Boolean).join(', ')).join('; ') + (post ? ', ' + post : '') : '(' + c.map((x) => x.slice(0, 2).filter(Boolean).join(', ')).join('; ') + (post ? ', ' + post : '') + ')'; e.classList.add('cite');
-    } else if ((m = tex.match(/^\\(eq|c|C|auto|sub)?ref\*?\{([^}]*)\}$/))) { const one = (l) => { const n = maps.labels[l] ?? '??', w = maps.types?.[l] || { fig: 'Figure', tab: 'Table', tbl: 'Table', sec: 'Section', app: 'Appendix', eq: 'Equation', eqn: 'Equation', alg: 'Algorithm' }[l.split(':')[0]]; return m[1] === 'eq' ? `(${n})` : m[1] === 'sub' ? n.replace(/^[\dA-Z.]+(?=[a-z])/, '') : m[1] && w ? w + '\u00a0' + n : n; }; e.textContent = m[2].split(',').map((l) => one(l.trim())).join(', '); e.classList.add('ref'); }
+    } else if ((m = tex.match(/^\\(eq|c|C|auto|sub)?ref\*?\{([^}]*)\}$/))) { const one = (l) => { const n = maps.labels[l] ?? soon.get(l) ?? '??', w = maps.types?.[l] || { fig: 'Figure', tab: 'Table', tbl: 'Table', sec: 'Section', app: 'Appendix', eq: 'Equation', eqn: 'Equation', alg: 'Algorithm' }[l.split(':')[0]]; return m[1] === 'eq' ? `(${n})` : m[1] === 'sub' ? n.replace(/^[\dA-Z.]+(?=[a-z])/, '') : m[1] && w ? w + '\u00a0' + n : n; }; e.textContent = m[2].split(',').map((l) => one(l.trim())).join(', '); e.classList.add('ref'); }
     else if (/^\\footnote\{/.test(tex) && end(tex, 9) === tex.length) { e.classList.add('fnote'); e.title = tex.slice(10, -1); e.setAttribute('role', 'note'); e.setAttribute('aria-label', tex.slice(10, -1)); }
     else if (tex === '\\S') e.textContent = '§'; else if (/^\\(LaTeX|TeX)(\{\})?$/.test(tex)) e.textContent = tex.replace(/[\\{}]/g, ''); else if (/^\\label\{/.test(tex)) { e.textContent = '⚑'; e.title = tex; } else if (tex === '\\\\') { e.textContent = '↵'; } else if (tex === '\\item') { e.textContent = '•'; } else if (tex === '\\,') e.textContent = '\u2009'; else if (/^\{[,.:;]\}$/.test(tex)) e.textContent = tex[1]; else { e.textContent = tex; e.classList.add('rawtex'); }
     if ([...e.textContent].some((c) => c === '?')) e.classList.add('bad'); return e;
@@ -69,5 +69,5 @@ const TEX = (() => {
     return o;
   };
   const serialise = (el) => walk(el).replace(/[ \t]*\n[ \t\n]*/g, '\n\n').replace(/^\s+|\s+$/g, '');
-  return { raw: walk, render, split, sentences, chip, serialise, end, esc, set: (m) => (maps = m), ok: (tex) => { const d = document.createElement('div'); d.append(...sentences(tex, 'x')); return serialise(d) === tex; } };
+  return { soon, raw: walk, render, split, sentences, chip, serialise, end, esc, set: (m) => (maps = m), ok: (tex) => { const d = document.createElement('div'); d.append(...sentences(tex, 'x')); return serialise(d) === tex; } };
 })();
