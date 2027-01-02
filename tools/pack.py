@@ -4,11 +4,13 @@
   pack.py templates                                             list the conference templates
   pack.py new OUT --template neurips [--title "My Paper"]       a new paper from a template
   pack.py import OUT --from PAPER_DIR [--main main.tex]         a paper you already have (a folder, e.g. the source of an Overleaf project)
-  pack.py engine OUT wasm=/_blob/.. fmt=/_blob/.. tex=/_blob/.. paper=/_blob/.. [tikz=/_blob/..]     after the uploads: write site/engine.json
+  pack.py engine OUT wasm=/_blob/.. fmt=/_blob/.. tex=/_blob/.. [tikz=/_blob/..]     after the uploads: write site/engine.json
 
-OUT/site = the files of the page, OUT/upload = the files to store as assets first, OUT/source = the paper as the page will use it. Nothing is sent anywhere by this script."""
-import sys, re, json, base64, shutil, argparse, html
+OUT/site = the files of the page, with the paper in site/paper; OUT/upload = the LaTeX engine, to store as assets first; OUT/source = the paper as the page will use it, figures in full quality.
+--full-figures keeps large matplotlib figures as they are (otherwise smaller copies go on the page, slim.py). --paper-asset stores the paper as one more asset, paper.json, as before 0.20.0. Nothing is sent anywhere by this script."""
+import sys, re, json, base64, shutil, hashlib, argparse, html
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 ROOT = Path(__file__).resolve().parent.parent
 RAW = r'figure|table|wrapfigure|wraptable|sidewaysfigure|sidewaystable|longtable|algorithm|equation|align|alignat|flalign|gather|multline|eqnarray|displaymath|subequations|tabular|tabularx|algorithmic|verbatim|lstlisting|minted|tikzpicture|tcolorbox|strip|thebibliography|comment'
 BEGIN = re.compile(r'\\begin\{(%s)(\*?)\}' % RAW); ANY = re.compile(r'\\begin\{([A-Za-z]+\*?)\}'); HEAD = re.compile(r'\\(?:section|subsection|subsubsection)\*?\s*(?:\[[^\]]*\])?\{')
@@ -149,26 +151,50 @@ def prepare(src, main, extra):
     eps = [x for x in eps if (src / x).is_file()]
     if eps: print('! eps figures cannot be used, convert them to pdf:', ' '.join(eps))
     return tex, bib or '% references\n', files
-def write(out, tex, bib, files, title, short, conf):
+PICS = ('.pdf', '.png', '.jpg', '.jpeg')
+def small(files):
+    """smaller copies of the large matplotlib figures"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); import slim; big = [n for n, b in files.items() if n.lower().endswith('.pdf') and len(b) > 60_000 and b'Matplotlib pdf backend' in b]
+    if not big: return files
+    if not slim.ready(): print('figures stay as they are: Pillow, pdfimages and pdftoppm would make smaller copies for the page'); return files
+    with ThreadPoolExecutor(8) as ex: new = {n: s for n, s in zip(big, ex.map(lambda n: slim.slim(files[n]), big)) if s}
+    if new: print('figures on the page: %.1f MB instead of %.1f MB (OUT/source keeps the originals)' % tuple(sum(len(f[n]) for n in new) / 1e6 for f in (new, files)))
+    return {**files, **new}
+def pages(site, files):
+    """the paper as files of the page: each figure one file, all text in paper/index.json. Only what changed has to be published again"""
+    d = site / 'paper'; at = {}; text = {}
+    for n, b in files.items():
+        if not n.lower().endswith(PICS): text[n] = base64.b64encode(b).decode(); continue
+        p = 'paper/' + re.sub(r'[^A-Za-z0-9_./-]', '_', n); k = 1
+        while p in at.values(): k += 1; p = 'paper/%d/%s' % (k, re.sub(r'[^A-Za-z0-9_./-]', '_', n))
+        at[n] = p; (site / p).parent.mkdir(parents=True, exist_ok=True); (site / p).write_bytes(b)
+    d.mkdir(exist_ok=True); stamp = hashlib.sha256(b''.join(n.encode() + hashlib.sha256(b).digest() for n, b in sorted(files.items()))).hexdigest()[:16]; (d / 'index.json').write_text(json.dumps(dict(stamp=stamp, text=text, files=at)))
+    if len(at) > 200: print('! %d figures: publish OUT/site in several calls, at most 256 files each' % len(at))
+def write(out, tex, bib, files, title, short, conf, full=False, asset=False):
     if out.exists() and any(out.iterdir()): sys.exit('%s is not empty; choose a new folder' % out)
     (out / 'upload').mkdir(parents=True); (out / 'source').mkdir(); files = {**files, 'main.tex': tex.encode(), 'references.bib': bib.encode()}
     for n, b in files.items(): p = out / 'source' / n; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(b)
     shutil.copytree(ROOT / 'page', out / 'site'); page = out / 'site' / 'index.html'; h = page.read_text('utf-8'); page.write_text(h.replace('{{title}}', html.escape(title)), 'utf-8')
     (out / 'site' / 'content.json').write_text(json.dumps(dict(first=True, file=short, **conf)))
-    pack = json.dumps({n: base64.b64encode(b).decode() for n, b in files.items()}); (out / 'upload' / 'paper.json').write_text(pack); names = ['wasm', 'fmt', 'tex']
+    page = files if full else small(files); total = sum(map(len, page.values())); names = ['wasm', 'fmt', 'tex']
+    if asset: (out / 'upload' / 'paper.json').write_text(json.dumps({n: base64.b64encode(b).decode() for n, b in page.items()}))
+    else: pages(out / 'site', page)
     if re.search(r'tikz|pgfplots|todonotes|tcolorbox|forest', re.sub(r'(?m)(?<!\\)%.*', '', tex) + ''.join(b.decode('utf-8', 'replace') for n, b in files.items() if n.endswith(('.tex', '.sty')))) and (ROOT / 'engine' / 'tikz.json').exists(): names.append('tikz')
     for n in names: shutil.copy2(ROOT / 'engine' / (n + '.json'), out / 'upload' / (n + '.json'))
-    print('TITLE', title); print('SITE', out / 'site'); print('UPLOAD', ' '.join('%s=%s' % (n, out / 'upload' / (n + '.json')) for n in names + ['paper'])); print('%.1f MB of the paper, %d files' % (len(pack) / 1e6, len(files)))
+    print('TITLE', title); print('SITE', out / 'site'); print('UPLOAD', ' '.join('%s=%s' % (n, out / 'upload' / (n + '.json')) for n in names + ['paper'] * asset)); print('%.1f MB of the paper, %d files' % (total / 1e6, len(files)))
 def conf(d): return {k: v for k, v in json.loads((d / 'template.json').read_text('utf-8')).items() if k in ('after', 'limit', 'total', 'need', 'forbid')}
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = a.add_subparsers(dest='cmd', required=True); s.add_parser('templates')
     n = s.add_parser('new'); n.add_argument('out', type=Path); n.add_argument('--template', required=True); n.add_argument('--title')
     i = s.add_parser('import'); i.add_argument('out', type=Path); i.add_argument('--from', dest='src', type=Path, required=True); i.add_argument('--main'); i.add_argument('--title'); i.add_argument('--venue', help='a template whose page limit rules apply')
+    for q in (n, i): q.add_argument('--full-figures', action='store_true'); q.add_argument('--paper-asset', action='store_true')
     e = s.add_parser('engine'); e.add_argument('out', type=Path); e.add_argument('urls', nargs='+'); o = a.parse_args(); T = ROOT / 'templates'
     if o.cmd == 'templates':
         for d in sorted(T.iterdir()): j = json.loads((d / 'template.json').read_text('utf-8')); print('%-8s %s; %s' % (d.name, j['name'], j['note']))
     elif o.cmd == 'engine':
-        j = dict(u.split('=', 1) for u in o.urls); miss = {'wasm', 'fmt', 'tex', 'paper'} - set(j)
+        j = dict(u.split('=', 1) for u in o.urls)
+        if (o.out / 'site/paper/index.json').exists(): j.setdefault('paper', 'paper/index.json')
+        miss = {'wasm', 'fmt', 'tex', 'paper'} - set(j)
         if miss: sys.exit('missing: ' + ' '.join(sorted(miss)))
         (o.out / 'site' / 'engine.json').write_text(json.dumps(j)); print('site/engine.json written')
     else:
@@ -182,5 +208,5 @@ def main():
             if not main_: sys.exit('no .tex file with \\begin{document} in %s; name it with --main' % src)
             tex, bib, files = prepare(src, main_, {}); venue = T / o.venue if o.venue else None
         m = re.search(r'(?m)^[ \t]*\\(?:icml)?title\s*(?:\[[^\]]*\])?\{', tex); title = o.title or (re.sub(r'\\\\|\s+', ' ', re.sub(r'\\[a-zA-Z]+\s*|[{}]', ' ', tex[m.end():end(tex, m.end() - 1) - 1])).strip() if m else '') or 'Paper'; title = re.sub(r'\s+', ' ', title)
-        write(o.out, tex, bib, files, title[:90], re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:40] or 'paper', conf(venue) if venue else {})
+        write(o.out, tex, bib, files, title[:90], re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:40] or 'paper', conf(venue) if venue else {}, o.full_figures, o.paper_asset)
 if __name__ == '__main__': main()
