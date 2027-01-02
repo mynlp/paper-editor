@@ -23,6 +23,7 @@ python3 tests/run.py          # about half a minute, needs only Python and Chrom
 | `page/tex.js` | shows LaTeX as text and turns edits back into LaTeX |
 | `page/i18n.js` | every text of the page in English, Chinese and Japanese |
 | `tools/pack.py` | makes a page folder from a template or a paper |
+| `tools/slim.py` | smaller copies of matplotlib figures, compared with the original before they are used |
 | `skills/paper-editor/SKILL.md` | what Claude does when somebody asks for a page |
 | `templates/` | one folder for each conference |
 | `tests/` | `run.py` opens the page in Chrome with a stand-in for claude.ai (`mock.js`); `--only edit` runs one kind of test |

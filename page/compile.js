@@ -2,11 +2,14 @@
 const LATEX = (() => {
   let w = null, wait = null, up = null, paper = null, E = null, packs = null, good = null;
   const ask = (m, move) => new Promise((ok, no) => { const t = setTimeout(() => { stop(); no({ code: 'timeout' }); }, 180000); wait = [(r) => { clearTimeout(t); r.error ? no({ code: 'engine', message: r.error }) : ok(r); }, (e) => { clearTimeout(t); no(e); }]; w.postMessage(m, move || []); });
-  const stop = () => { w?.terminate(); w = up = null; }, json = async (u) => { const r = await fetch(u); if (!r.ok) throw { code: 'engine', message: u + ' ' + r.status }; return r.json(); }, b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), text = (s) => new TextDecoder().decode(b64(s));
-  const engine = async () => (E ??= await json('engine.json'));
+  const stop = () => { w?.terminate(); w = up = null; }, json = async (u) => { const r = await fetch(u); if (!r.ok) throw { code: 'engine', message: u + ' ' + r.status }; return r.json(); }, b64 = (s) => (typeof s === 'string' ? Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) : s), text = (s) => new TextDecoder().decode(b64(s));
+  
+  /* `paper` of engine.json is an asset {name: base64}, or the page's own paper/index.json = {stamp, text: {name: base64}, files: {name: path of the page file}}: then the figures are files of the page and take no asset space. `pack` says which state of the files this is */
+  let own = null; const engine = async () => { if (E) return E; const e = await json('engine.json'); if (/^paper\//.test(e.paper)) own = await json(e.paper); return (E = { ...e, pack: own?.stamp || e.paper }); };
+  const whole = async () => { if (!own) return json(E.paper); const F = Object.entries(own.files), out = { ...own.text }, next = async () => { for (let f; (f = F.shift()); ) { const r = await fetch(f[1]); if (!r.ok) throw { code: 'engine', message: f[0] + ' ' + r.status }; out[f[0]] = new Uint8Array(await r.arrayBuffer()); } }; await Promise.all(Array.from({ length: 6 }, next)); return out; };
   /* download (about 20 MB, once) and start */
   const warm = () => (up ??= (async () => {
-    await engine(); const more = Object.keys(E).filter((k) => !['wasm', 'fmt', 'tex', 'paper'].includes(k)), { wasm, fmt, tex, p } = await (packs ??= Promise.all(['wasm', 'fmt', 'tex', 'paper', ...more].map((k) => json(E[k]))).then(([wasm, fmt, tex, p, ...x]) => ({ wasm, fmt, tex: Object.assign(tex, ...x), p })).catch((e) => { packs = null; throw e; })); paper ??= p; w = new Worker('texworker.js'); w.onmessage = (e) => wait?.[0](e.data); w.onerror = (e) => { const z = wait; stop(); z?.[1]({ code: 'engine', message: e.message || 'worker' }); };
+    await engine(); const more = Object.keys(E).filter((k) => !['wasm', 'fmt', 'tex', 'paper', 'pack'].includes(k)), { wasm, fmt, tex, p } = await (packs ??= Promise.all(['wasm', 'fmt', 'tex', 'paper', ...more].map((k) => (k === 'paper' ? whole() : json(E[k])))).then(([wasm, fmt, tex, p, ...x]) => ({ wasm, fmt, tex: Object.assign(tex, ...x), p })).catch((e) => { packs = null; throw e; })); paper ??= p; w = new Worker('texworker.js'); w.onmessage = (e) => wait?.[0](e.data); w.onerror = (e) => { const z = wait; stop(); z?.[1]({ code: 'engine', message: e.message || 'worker' }); };
     await ask({ cmd: 'boot', wasm, fmt, tex }); await ask({ cmd: 'files', files: { ...Object.fromEntries(Object.entries(paper).map(([n, s]) => [n, b64(s)])), ...good } });
   })().catch((e) => { stop(); throw e; }));
   /* the first error of a log: [message, line of main.tex or null] */

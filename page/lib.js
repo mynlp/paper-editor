@@ -73,3 +73,7 @@ const ORDER = (() => {
   const moved = (seq, o, by = []) => { const w = (l) => l.filter((x) => !by.includes(x)).join(); if (by.length && w(seq) === w(o)) return new Set(o.filter((x) => by.includes(x))); const at = o.map((x) => seq.indexOf(x)), n = at.map(() => 1), from = at.map(() => -1); let b = 0; at.forEach((v, i) => { for (let j = 0; j < i; j++) if (at[j] < v && n[j] + 1 > n[i]) { n[i] = n[j] + 1; from[i] = j; } if (n[i] > n[b]) b = i; }); const keep = new Set(); for (let i = o.length ? b : -1; i >= 0; i = from[i]) keep.add(o[i]); return new Set(o.filter((x) => !keep.has(x) && !isWall(x))); };
   return { parts, fit, put, whole, unit, spots, moved, isWall, isBib };
 })();
+/* The text of a version is one database document, at most 256 KB. Only a long one is stored compressed: {at, label, next, z} instead of {.., tex, blocks}, z = base64 of the gzipped JSON {tex, blocks} */
+const LONG = { max: 2e5,
+  put: async ({ tex, blocks, ...v }) => { const s = JSON.stringify({ tex, blocks }), b = new Blob([s]); if (b.size < LONG.max) return { ...v, tex, blocks }; const d = new Uint8Array(await new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let t = ''; for (let i = 0; i < d.length; i += 32768) t += String.fromCharCode(...d.subarray(i, i + 32768)); return { ...v, z: btoa(t) }; },
+  get: async (v) => (v?.z ? { ...v, ...JSON.parse(await new Response(new Blob([Uint8Array.from(atob(v.z), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text()) } : v) };
